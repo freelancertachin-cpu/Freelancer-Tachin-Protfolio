@@ -1,0 +1,6 @@
+{
+  "name": "Tachin Ahmed Portfolio",
+  "description": "Interactive 3D Portfolio for Tachin Ahmed with full service e-commerce checkout and real-time cursor-tracking animations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
