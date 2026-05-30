@@ -68,3 +68,193 @@ body {
   scrollbar-width: none;
 }
 
+/* High-Contrast Light Theme Overrides */
+html.light {
+  color-scheme: light;
+}
+
+html.light body {
+  background-color: #f8fafc !important; /* Slate 50 */
+  color: #0f172a !important; /* Slate 900 */
+}
+
+/* Header & Navigation */
+html.light header {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  border-color: #cbd5e1 !important; /* Slate 300 */
+}
+
+html.light header a,
+html.light header button {
+  color: #334155 !important; /* Slate 700 */
+}
+
+html.light header a:hover,
+html.light header button:hover {
+  color: #7c3aed !important; /* Purple 600 */
+}
+
+/* Override text colors to dark slate */
+html.light .text-white,
+html.light .text-neutral-100,
+html.light .text-neutral-200,
+html.light .text-slate-100,
+html.light .text-slate-200,
+html.light h1,
+html.light h2,
+html.light h3,
+html.light h4,
+html.light h5,
+html.light h6 {
+  color: #0f172a !important; /* Slate 900 */
+}
+
+html.light .text-purple-100\/75,
+html.light .text-purple-200\/60,
+html.light .text-purple-200\/70,
+html.light .text-purple-200\/80,
+html.light .text-purple-300\/60,
+html.light .text-purple-400\/50,
+html.light .text-white\/50,
+html.light .text-white\/70,
+html.light .text-white\/60,
+html.light .text-white\/40,
+html.light .text-purple-200,
+html.light p {
+  color: #334155 !important; /* Slate 700 */
+  text-shadow: none !important;
+}
+
+/* Highlights styling */
+html.light .text-purple-400,
+html.light .text-purple-300,
+html.light .text-pink-400,
+html.light .text-indigo-400,
+html.light .text-teal-400 {
+  color: #4f46e5 !important; /* Indigo 600 */
+}
+
+html.light .text-amber-300,
+html.light .text-amber-400 {
+  color: #b45309 !important; /* Amber 700 */
+}
+
+/* Dynamic Backdrops / Glow Orbs - make them soft and light-friendly */
+html.light .glow-spot-1 {
+  background: radial-gradient(circle, rgba(147, 51, 234, 0.08) 0%, transparent 70%) !important;
+}
+html.light .glow-spot-2 {
+  background: radial-gradient(circle, rgba(219, 39, 119, 0.05) 0%, transparent 60%) !important;
+}
+html.light .glow-spot-3 {
+  background: radial-gradient(circle, rgba(217, 119, 6, 0.05) 0%, transparent 60%) !important;
+}
+
+/* Cards & Section Frames */
+html.light .bg-white\/5,
+html.light .bg-purple-950\/15,
+html.light .bg-purple-950\/20,
+html.light .bg-purple-950\/10,
+html.light .bg-purple-950\/40,
+html.light .bg-purple-950\/45,
+html.light .bg-purple-950\/80,
+html.light .bg-purple-950\/50,
+html.light .bg-neutral-900\/50,
+html.light .bg-black\/35,
+html.light .bg-black\/40,
+html.light .bg-black\/50,
+html.light .bg-purple-950\/25,
+html.light .bg-\[\#030006\]\/60 {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important; /* High contrast Slate 300 border */
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important;
+}
+
+/* Border overrides */
+html.light .border-white\/10,
+html.light .border-purple-950\/40,
+html.light .border-purple-950\/20,
+html.light .border-purple-900\/40,
+html.light .border-purple-500\/25,
+html.light .border-purple-500\/20,
+html.light .border-purple-500\/30,
+html.light .border-purple-500\/50,
+html.light .border-purple-900,
+html.light .border-pink-500\/20,
+html.light .border-blue-500\/20,
+html.light .border-indigo-500\/20,
+html.light .border-teal-500\/20 {
+  border-color: #cbd5e1 !important;
+}
+
+/* Inputs & Interactive States */
+html.light input,
+html.light select,
+html.light textarea {
+  background-color: #ffffff !important;
+  border-color: #94a3b8 !important; /* Slate 400 */
+  color: #0f172a !important;
+}
+
+html.light input:focus,
+html.light select:focus,
+html.light textarea:focus {
+  border-color: #4f46e5 !important;
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2) !important;
+}
+
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #64748b !important; /* Slate 500 */
+}
+
+/* Badge highlights */
+html.light .bg-purple-500\/10,
+html.light .bg-green-500\/10 {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Modal layers */
+html.light .bg-\[\#070110\],
+html.light .bg-\[\#0a0518\],
+html.light .bg-purple-950,
+html.light .bg-\[\#050008\] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Interactive elements custom coloring */
+html.light .text-purple-300 {
+  color: #4f46e5 !important; /* Indigo 600 */
+}
+
+/* Special highlights and badges */
+html.light .bg-amber-400 {
+  background-color: #d97706 !important;
+  color: #ffffff !important;
+}
+
+html.light .bg-green-500 {
+  background-color: #16a34a !important;
+}
+
+/* Ensure the floating interactive 3D container moves nicely */
+html.light .bg-purple-950\/80 {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+/* Gradients on heading texts need to maintain contrast */
+html.light .from-purple-400 {
+  --tw-gradient-from: #4f46e5 !important; /* Indigo 600 */
+}
+html.light .via-pink-400 {
+  --tw-gradient-via: #db2777 !important; /* Pink 600 */
+}
+html.light .to-amber-300 {
+  --tw-gradient-to: #b45309 !important; /* Amber 700 */
+}
+

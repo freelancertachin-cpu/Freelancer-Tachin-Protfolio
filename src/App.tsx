@@ -25,12 +25,18 @@ import {
   ArrowRight,
   ArrowLeft,
   X as XIcon,
-  HelpCircle
+  HelpCircle,
+  Search,
+  Sun,
+  Moon
 } from "lucide-react";
 import { REVIEWS, PROJECTS, SERVICES, SOCIALS, STATS, Service } from "./data";
 import ThreeDCharacter from "./components/ThreeDCharacter";
 import ReviewsMarquee from "./components/ReviewsMarquee";
 import PaymentModal from "./components/PaymentModal";
+import CustomCursor from "./components/CustomCursor";
+import { motion, AnimatePresence } from "motion/react";
+import { TRANSLATIONS, PROJECTS_TRANSLATED, SERVICES_TRANSLATED, STATS_TRANSLATED } from "./translations";
 
 const getSocialPlatformDetails = (name: string) => {
   switch (name.toLowerCase()) {
@@ -111,6 +117,34 @@ const getSocialPlatformDetails = (name: string) => {
 export default function App() {
   // Navigation & Page routing state
   const [activeTab, setActiveTab] = useState<"home" | "payment">("home");
+  const [projectSearchQuery, setProjectSearchQuery] = useState("");
+  
+  // Theme state: dark (default) or light (high-contrast light theme)
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    const saved = localStorage.getItem("portfolio_theme");
+    return saved === "light" ? "light" : "dark";
+  });
+
+  useEffect(() => {
+    localStorage.setItem("portfolio_theme", theme);
+    if (theme === "light") {
+      document.documentElement.classList.add("light");
+    } else {
+      document.documentElement.classList.remove("light");
+    }
+  }, [theme]);
+
+  // Language State: "en" or "bn"
+  const [lang, setLang] = useState<"en" | "bn">(() => {
+    const saved = localStorage.getItem("portfolio_lang");
+    return saved === "bn" ? "bn" : "en";
+  });
+
+  useEffect(() => {
+    localStorage.setItem("portfolio_lang", lang);
+  }, [lang]);
+
+  const t = TRANSLATIONS[lang];
   
   // Checkout detail state
   const [checkoutService, setCheckoutService] = useState<Service | null>(null);
@@ -135,10 +169,13 @@ export default function App() {
 
   // Dynamic Typed Text inside Hero Effect
   const [typedRole, setTypedRole] = useState("");
-  const roles = ["Web App Developer", "Professional Designer", "Digital Marketer", "Video Editor", "SMM Specialist"];
+  const roles = lang === "bn"
+    ? ["ওয়েব অ্যাপ ডেভেলপার", "প্রফেশনাল ডিজাইনার", "ডিজিটাল মার্কেটার", "ভিডিও এডিটর", "এসএমএম স্পেশালিস্ট"]
+    : ["Web App Developer", "Professional Designer", "Digital Marketer", "Video Editor", "SMM Specialist"];
   const [roleIndex, setRoleIndex] = useState(0);
   const [charIndex, setCharIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
+
 
   // Stats Counter Animation activator on scroll
   useEffect(() => {
@@ -288,6 +325,9 @@ export default function App() {
   return (
     <div className="relative min-h-screen bg-[#070110] text-[#f7f5ff] font-sans selection:bg-purple-600 selection:text-white transition-opacity duration-300">
       
+      {/* Premium Trail Cursor */}
+      <CustomCursor />
+
       {/* Dynamic Backdrops / Glow Orbs */}
       <div className="absolute top-0 left-0 w-full h-[100vh] pointer-events-none overflow-hidden z-0">
         <div className="absolute top-[-10%] left-[5%] w-[35vw] h-[35vw] rounded-full blur-[140px] glow-spot-1 opacity-70" />
@@ -308,26 +348,56 @@ export default function App() {
             </div>
             <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 text-green-400 border border-green-500/20">
               <span className="w-1.5 h-1.5 mr-1.5 bg-green-500 rounded-full animate-ping" />
-              Available for Hire
+              {t.hire_badge}
             </span>
           </div>
 
-          <nav className="flex items-center gap-2 sm:gap-6">
+          <nav className="flex items-center gap-2 sm:gap-4 lg:gap-6">
             {activeTab === "home" ? (
               <>
-                <a href="#about" className="text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-3">About</a>
-                <a href="#services" className="text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-3">Services</a>
-                <a href="#projects" className="text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-3 flex items-center gap-1">Projects</a>
-                <a href="#order" className="hidden md:inline-flex text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-3">Order Now</a>
+                <a href="#about" className="text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-3">{t.nav_about}</a>
+                <a href="#services" className="text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-3">{t.nav_services}</a>
+                <a href="#projects" className="text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-3 flex items-center gap-1">{t.nav_projects}</a>
+                <a href="#order" className="hidden md:inline-flex text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-3">{t.nav_order}</a>
               </>
             ) : (
               <button 
                 onClick={() => setActiveTab("home")}
                 className="text-sm font-medium text-purple-300 hover:text-white flex items-center gap-2 bg-purple-950/45 border border-purple-500/25 rounded-xl px-4 py-2 transition-all cursor-pointer"
               >
-                <ArrowLeft className="w-4 h-4" /> Go back to Portfolio
+                <ArrowLeft className="w-4 h-4" /> {t.nav_back}
               </button>
             )}
+
+            {/* Language Toggle Slider Pill */}
+            <div className="relative p-1 rounded-full bg-purple-950/45 border border-purple-900/50 flex items-center justify-between gap-1 h-[42px] select-none shadow-inner shrink-0 scale-90 sm:scale-100 origin-center">
+              <button
+                onClick={() => setLang("en")}
+                className={`px-2.5 py-1 text-xs font-mono font-bold rounded-full transition-all cursor-pointer ${lang === "en" ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-md shadow-purple-900/40" : "text-purple-300 hover:text-white"}`}
+              >
+                EN
+              </button>
+              <button
+                onClick={() => setLang("bn")}
+                className={`px-2.5 py-1 text-xs font-mono font-bold rounded-full transition-all cursor-pointer ${lang === "bn" ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-md shadow-purple-900/40" : "text-purple-300 hover:text-white"}`}
+              >
+                বাং
+              </button>
+            </div>
+
+            {/* Theme Toggle Button */}
+            <button
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="p-2.5 rounded-full bg-purple-950/40 border border-purple-900 hover:border-purple-500 text-purple-300 hover:text-purple-100 transition-all cursor-pointer flex items-center justify-center shrink-0 scale-90 sm:scale-100 origin-center"
+              title={theme === "dark" ? "Switch to High-Contrast Light Theme" : "Switch to Dark Theme"}
+              aria-label="Toggle Theme"
+            >
+              {theme === "dark" ? (
+                <Sun className="w-5 h-5" />
+              ) : (
+                <Moon className="w-5 h-5" />
+              )}
+            </button>
 
             {/* Shopping Cart Trigger Indicator */}
             <button
@@ -347,8 +417,16 @@ export default function App() {
       </header>
 
       {/* Main View Area */}
-      {activeTab === "home" ? (
-        <main className="relative z-10 max-w-7xl mx-auto px-6">
+      <AnimatePresence mode="wait">
+        {activeTab === "home" ? (
+          <motion.main
+            key="home"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="relative z-10 max-w-7xl mx-auto px-6"
+          >
           
           {/* Hero Section */}
           <section className="py-12 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center min-h-[calc(100vh-80px)]">
@@ -357,21 +435,21 @@ export default function App() {
             <div className="lg:col-span-5 flex flex-col gap-6 text-center lg:text-left z-10 order-2 lg:order-1">
               <div className="inline-flex items-center justify-center lg:justify-start gap-2">
                 <span className="text-xs sm:text-sm font-mono tracking-[4px] uppercase text-purple-400 font-bold bg-purple-950/40 px-3 py-1.5 rounded-full border border-purple-500/20">
-                  // Portfolio Spotlight
+                  {t.spotlight}
                 </span>
               </div>
               <h1 className="text-4xl sm:text-6xl font-display font-extrabold tracking-tight leading-none text-white">
-                TACHIN <br className="hidden lg:block" />
+                {t.title_regular} <br className="hidden lg:block" />
                 <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-amber-300 bg-clip-text text-transparent italic">
-                  AHMED RION
+                  {t.title_gradient}
                 </span>
               </h1>
               <p className="text-sm font-mono tracking-widest uppercase text-amber-300 font-bold flex items-center justify-center lg:justify-start gap-2">
                 <span className="w-2.5 h-2.5 bg-amber-400 rounded-full animate-ping" />
-                Founder • Freelancer • AI Owner
+                {t.founder_tag}
               </p>
               <p className="text-purple-100/75 text-base sm:text-lg leading-relaxed max-w-lg mx-auto lg:mx-0 font-light">
-                Engineering high-end websites, crafting cinematic content, and building intelligent automation systems that elevate and scale premium brands globally.
+                {t.hero_description}
               </p>
               
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-4">
@@ -379,19 +457,19 @@ export default function App() {
                   href="#services"
                   className="px-8 py-4 bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 rounded-2xl text-white font-semibold shadow-lg shadow-purple-500/25 hover:shadow-purple-400/40 transform hover:-translate-y-1 active:translate-y-0 transition-all font-display text-sm tracking-wide text-center w-full sm:w-auto"
                 >
-                  Explore Services
+                  {t.btn_explore}
                 </a>
                 <a
                   href="#order"
                   className="px-8 py-4 bg-white/5 border border-white/10 hover:border-purple-500/40 rounded-2xl text-purple-200 hover:text-white font-semibold hover:bg-white/10 transition-all font-display text-sm tracking-wide text-center w-full sm:w-auto"
                 >
-                  Direct WhatsApp Order
+                  {t.btn_whatsapp_order}
                 </a>
               </div>
 
               {/* Homepage Hero Original Branded Vector Connections line */}
               <div className="flex flex-col gap-2.5 mt-2 text-center lg:text-left">
-                <span className="text-[10px] font-mono tracking-widest uppercase text-purple-400 font-extrabold">// Connect Instantly</span>
+                <span className="text-[10px] font-mono tracking-widest uppercase text-purple-400 font-extrabold">{t.connect_instantly}</span>
                 <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
                   {SOCIALS.map((soc) => {
                     const brand = getSocialPlatformDetails(soc.name);
@@ -419,7 +497,7 @@ export default function App() {
                 <ThreeDCharacter />
                 <div className="absolute bottom-[-15px] left-1/2 -translate-x-1/2 bg-purple-950/80 border border-purple-500/20 px-4 py-1.5 rounded-full text-[10px] sm:text-xs font-mono text-purple-300 tracking-wider flex items-center gap-2 backdrop-blur-md opacity-70 group-hover:opacity-100 transition-opacity">
                   <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                  Moves on Mouse Hover
+                  {t.moves_hover}
                 </div>
               </div>
             </div>
@@ -449,7 +527,7 @@ export default function App() {
                   <Star className="fill-amber-400 w-4 h-4" />
                 </div>
                 <p className="text-xs text-white/50 font-mono tracking-wider">
-                  TRUSTED BY 2,000+ WORLDWIDE CLIENTS
+                  {t.trusted_by}
                 </p>
               </div>
             </div>
@@ -466,7 +544,7 @@ export default function App() {
                     {animatedStats[idx].toLocaleString()}+
                   </div>
                   <div className="text-xs font-mono text-purple-200/60 mt-2 uppercase tracking-widest text-[10px]">
-                    {stat.label}
+                    {STATS_TRANSLATED[lang][idx] || stat.label}
                   </div>
                 </div>
               ))}
@@ -493,7 +571,7 @@ export default function App() {
                 <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-gradient-to-tr from-purple-600 via-pink-600 to-amber-500 p-[1.5px] shadow-lg shadow-purple-500/30 animate-spin-slow">
                   <div className="w-full h-full bg-[#050008] rounded-full flex flex-col items-center justify-center text-center">
                     <span className="text-lg font-black text-white font-display">5+</span>
-                    <span className="text-[8px] font-mono text-purple-300 uppercase tracking-widest font-extrabold">Yrs Exp</span>
+                    <span className="text-[8px] font-mono text-purple-300 uppercase tracking-widest font-extrabold">{t.about_exp}</span>
                   </div>
                 </div>
 
@@ -507,12 +585,12 @@ export default function App() {
                 <div className="flex flex-col gap-3">
                   <span className="text-xs font-mono uppercase tracking-[3px] text-purple-400 font-extrabold">// Section 01</span>
                   <h2 className="text-3xl sm:text-5xl font-display font-extrabold tracking-tight text-white leading-none">
-                    I Design Digital <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 italic">Masterpieces</span>
+                    {t.about_title_pre} <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 italic">{t.about_title_post}</span>
                   </h2>
                 </div>
 
                 <p className="text-purple-200/80 leading-relaxed font-light text-base">
-                  Hi, I am <strong className="text-white font-semibold">Tachin Ahmed Rion</strong>. I run direct client services and automated design suites. We don't build standard corporate template sets—instead, we engineer premium interactive digital structures designed to rank high, load fast, and convert every single visitor.
+                  {t.about_desc}
                 </p>
 
                 {/* Grid contact list with direct links */}
@@ -527,8 +605,8 @@ export default function App() {
                       <MapPin className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="text-[10px] font-mono uppercase tracking-widest text-purple-400 font-bold">Address</div>
-                      <div className="text-sm font-semibold text-white group-hover:text-purple-200 transition-colors">Dhaka, Bangladesh</div>
+                      <div className="text-[10px] font-mono uppercase tracking-widest text-purple-400 font-bold">{t.about_address_label}</div>
+                      <div className="text-sm font-semibold text-white group-hover:text-purple-200 transition-colors">{t.about_address_val}</div>
                     </div>
                   </a>
 
@@ -540,7 +618,7 @@ export default function App() {
                       <Mail className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="text-[10px] font-mono uppercase tracking-widest text-purple-400 font-bold">Primary Mail</div>
+                      <div className="text-[10px] font-mono uppercase tracking-widest text-purple-400 font-bold">{t.about_mail_label}</div>
                       <div className="text-sm font-semibold text-white group-hover:text-purple-200 transition-colors">freelancertachin@gmail...</div>
                     </div>
                   </a>
@@ -565,8 +643,8 @@ export default function App() {
                       <Globe className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="text-[10px] font-mono uppercase tracking-widest text-purple-400 font-bold">Ownership</div>
-                      <div className="text-sm font-semibold text-white">Full AI & SMM Director</div>
+                      <div className="text-[10px] font-mono uppercase tracking-widest text-purple-400 font-bold">{t.about_ownership_label}</div>
+                      <div className="text-sm font-semibold text-white">{t.about_ownership_val}</div>
                     </div>
                   </div>
                 </div>
@@ -574,7 +652,7 @@ export default function App() {
                 {/* Crucial Clickable Social Icons list */}
                 <div className="flex flex-col gap-3">
                   <div className="text-xs uppercase font-mono tracking-widest font-extrabold text-purple-300/40">
-                    Connect & Stream Content
+                    {t.connect_stream}
                   </div>
                   <div className="flex flex-wrap gap-2.5">
                     {SOCIALS.map((soc) => {
@@ -604,10 +682,10 @@ export default function App() {
             <div className="text-center max-w-2xl mx-auto mb-16 flex flex-col gap-3">
               <span className="text-xs font-mono uppercase tracking-[3px] text-purple-400 font-extrabold">// Section 02</span>
               <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white">
-                Expertise &amp; Mastery
+                {t.skills_title}
               </h2>
               <p className="text-purple-200/60 font-light text-sm sm:text-base">
-                Years of constant fine-tuning in design guidelines, consumer psychologies, and state-of-the-art framework technologies.
+                {t.skills_desc}
               </p>
             </div>
 
@@ -615,14 +693,14 @@ export default function App() {
               
               {/* Left Group: Animated Progress Indicators */}
               <div className="lg:col-span-6 flex flex-col gap-6 p-8 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-md">
-                <h3 className="text-lg font-display font-bold text-white mb-2">Core Competencies</h3>
+                <h3 className="text-lg font-display font-bold text-white mb-2">{t.skills_competencies}</h3>
                 
                 {[
-                  { name: "Digital Arts & Design", pct: 98 },
-                  { name: "Web Application Coding", pct: 96 },
-                  { name: "SMM Strategy & Automation", pct: 95 },
-                  { name: "Cinematic Editing Loops", pct: 88 },
-                  { name: "Conversion Rate Optimization", pct: 94 }
+                  { name: lang === "bn" ? "ডিজিটাল আর্টস এবং ডিজাইন" : "Digital Arts & Design", pct: 98 },
+                  { name: lang === "bn" ? "ওয়েব অ্যাপ্লিকেশন কোডিং" : "Web Application Coding", pct: 96 },
+                  { name: lang === "bn" ? "এসএমএম স্ট্র্যাটেজি ও অটোমেশন" : "SMM Strategy & Automation", pct: 95 },
+                  { name: lang === "bn" ? "সিনেমাটিক এডিটিং লুপস" : "Cinematic Editing Loops", pct: 88 },
+                  { name: lang === "bn" ? "কনভার্সন রেট অপ্টিমাইজেশন" : "Conversion Rate Optimization", pct: 94 }
                 ].map((item) => (
                   <div key={item.name} className="flex flex-col gap-2">
                     <div className="flex justify-between items-baseline text-sm">
@@ -642,10 +720,10 @@ export default function App() {
               {/* Right Group: Cards Grid displaying dynamic competencies */}
               <div className="lg:col-span-6 grid grid-cols-2 gap-4">
                 {[
-                  { title: "React / Vite", val: "96%", desc: "Smooth transitions", label: "💻 Web Dev" },
-                  { title: "Target Ads", val: "98%", desc: "Facebook Conversion", label: "📣 Marketing" },
-                  { title: "Creative Craft", val: "92%", desc: "Stunning Vectors", label: "🎨 Design" },
-                  { title: "Short Form Content", val: "88%", desc: "Cinematic Reel", label: "🎬 Media" }
+                  { title: lang === "bn" ? "রিয়েক্ট / ভিট" : "React / Vite", val: "96%", desc: lang === "bn" ? "স্মুথ ট্রানজিশন" : "Smooth transitions", label: lang === "bn" ? "💻 ওয়েব ডেভ" : "💻 Web Dev" },
+                  { title: lang === "bn" ? "টার্গেটেড বিজ্ঞাপন" : "Target Ads", val: "98%", desc: lang === "bn" ? "ফেসবুক কনভার্সন" : "Facebook Conversion", label: lang === "bn" ? "📣 মার্কেটিং" : "📣 Marketing" },
+                  { title: lang === "bn" ? "ক্রিয়েটিভ ক্রাফট" : "Creative Craft", val: "92%", desc: lang === "bn" ? "অসাধারণ ভেক্টরস" : "Stunning Vectors", label: lang === "bn" ? "🎨 ডিজাইন" : "🎨 Design" },
+                  { title: lang === "bn" ? "শর্ট ফর্ম কন্টেন্ট" : "Short Form Content", val: "88%", desc: lang === "bn" ? "সিনেমাটিক রিল" : "Cinematic Reel", label: lang === "bn" ? "🎬 মিডিয়া" : "🎬 Media" }
                 ].map((sk) => (
                   <div key={sk.title} className="p-6 rounded-2xl bg-gradient-to-br from-white/5 to-white/[1%] border border-white/10 hover:border-purple-500/20 hover:bg-white/10 transition-all text-center">
                     <div className="text-[10px] font-mono text-purple-400 tracking-wider font-extrabold uppercase mb-1">{sk.label}</div>
@@ -664,15 +742,15 @@ export default function App() {
             <div className="text-center max-w-2xl mx-auto mb-6 flex flex-col gap-3">
               <span className="text-xs font-mono uppercase tracking-[3px] text-purple-400 font-extrabold">// Section 03</span>
               <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white">
-                Client Testimonials
+                {t.testimonials_title}
               </h2>
               <p className="text-purple-200/60 font-light text-sm sm:text-base">
-                Verifiable feedback from startup founders and brands across United States, France, Germany, Australia, and Singapore.
+                {t.testimonials_desc}
               </p>
             </div>
 
             {/* Continuous Marquees */}
-            <ReviewsMarquee />
+            <ReviewsMarquee lang={lang} />
           </section>
 
           {/* Services Selling Section */}
@@ -680,74 +758,80 @@ export default function App() {
             <div className="text-center max-w-2xl mx-auto mb-16 flex flex-col gap-4">
               <span className="text-xs font-mono uppercase tracking-[3px] text-purple-400 font-extrabold">// Section 04</span>
               <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white">
-                Services &amp; Packages
+                {t.services_title}
               </h2>
               <p className="text-purple-200/60 font-light text-sm sm:text-base">
-                Choose a dedicated service package below to kickstart your project. Conversion logic: 1 USD = 130 BDT Bounded.
+                {t.services_desc}
               </p>
               <div className="inline-flex self-center px-4 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/20 text-amber-300 font-mono text-xs font-bold uppercase tracking-wider">
-                💡 Custom SMM Panel Features Included Free
+                {t.services_badge}
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {SERVICES.map((srv) => (
-                <div
-                  key={srv.id}
-                  className="flex flex-col justify-between p-8 rounded-3xl bg-white/5 border border-white/10 hover:border-purple-500/40 hover:bg-white/10 transition-all duration-350 group relative overflow-hidden"
-                >
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/5 rounded-full blur-2xl pointer-events-none group-hover:bg-purple-500/10 duration-500" />
-                  
-                  <div>
-                    {/* Icon container */}
-                    <div className="p-4 bg-purple-950/60 rounded-2xl w-max border border-purple-500/10 mb-6 group-hover:scale-110 duration-300">
-                      {getServiceIcon(srv.icon)}
+              {SERVICES.map((srv) => {
+                const trans = (SERVICES_TRANSLATED as any)[lang][srv.id] || srv;
+                const srvName = trans.name;
+                const srvFeatures = trans.features;
+
+                return (
+                  <div
+                    key={srv.id}
+                    className="flex flex-col justify-between p-8 rounded-3xl bg-white/5 border border-white/10 hover:border-purple-500/40 hover:bg-white/10 transition-all duration-350 group relative overflow-hidden"
+                  >
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/5 rounded-full blur-2xl pointer-events-none group-hover:bg-purple-500/10 duration-500" />
+                    
+                    <div>
+                      {/* Icon container */}
+                      <div className="p-4 bg-purple-950/60 rounded-2xl w-max border border-purple-500/10 mb-6 group-hover:scale-110 duration-300">
+                        {getServiceIcon(srv.icon)}
+                      </div>
+
+                      <h3 className="text-xl font-display font-extrabold text-white leading-tight group-hover:text-purple-300 transition-colors">
+                        {srvName}
+                      </h3>
+
+                      {/* Price structure BDT / USD */}
+                      <div className="flex items-baseline gap-2 mt-4 mb-2">
+                        <span className="text-3xl font-display font-black text-amber-300">
+                          ৳{srv.priceBDT.toLocaleString()}
+                        </span>
+                        <span className="text-white/40 font-mono text-xs">BDT</span>
+                      </div>
+                      <div className="text-xs font-mono text-purple-300 mb-6 font-semibold">
+                        ${srv.priceUSD} USD {t.services_price_equiv}
+                      </div>
+
+                      {/* Bullet features list */}
+                      <ul className="flex flex-col gap-3 font-light text-sm text-purple-200/80 mb-8 border-t border-white/5 pt-6">
+                        {srvFeatures.map((feat) => (
+                          <li key={feat} className="flex items-start gap-2.5">
+                            <Check className="w-4 h-4 text-green-400 mt-0.5 flex-shrink-0" />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
 
-                    <h3 className="text-xl font-display font-extrabold text-white leading-tight group-hover:text-purple-300 transition-colors">
-                      {srv.name}
-                    </h3>
-
-                    {/* Price structure BDT / USD */}
-                    <div className="flex items-baseline gap-2 mt-4 mb-2">
-                      <span className="text-3xl font-display font-black text-amber-300">
-                        ৳{srv.priceBDT.toLocaleString()}
-                      </span>
-                      <span className="text-white/40 font-mono text-xs">BDT</span>
+                    {/* Actions Buy / Add Cart */}
+                    <div className="flex flex-col gap-2 pt-4 border-t border-white/5 mt-auto">
+                      <button
+                        onClick={() => handlePurchaseNow(srv)}
+                        className="w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-display text-xs font-bold uppercase tracking-widest rounded-xl hover:shadow-lg hover:shadow-purple-500/20 active:scale-95 duration-200 cursor-pointer text-center"
+                      >
+                        {t.services_buy_now}
+                      </button>
+                      <button
+                        onClick={() => addToCart(srv)}
+                        className="w-full py-3 bg-white/5 border border-white/10 hover:bg-white/15 text-purple-300 hover:text-white font-mono text-xs tracking-wider rounded-xl transition-colors cursor-pointer"
+                      >
+                        {t.services_add_cart}
+                      </button>
                     </div>
-                    <div className="text-xs font-mono text-purple-300 mb-6 font-semibold">
-                      ${srv.priceUSD} USD equivalent • Personal Send
-                    </div>
 
-                    {/* Bullet features list */}
-                    <ul className="flex flex-col gap-3 font-light text-sm text-purple-200/80 mb-8 border-t border-white/5 pt-6">
-                      {srv.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2.5">
-                          <Check className="w-4 h-4 text-green-400 mt-0.5 flex-shrink-0" />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
                   </div>
-
-                  {/* Actions Buy / Add Cart */}
-                  <div className="flex flex-col gap-2 pt-4 border-t border-white/5 mt-auto">
-                    <button
-                      onClick={() => handlePurchaseNow(srv)}
-                      className="w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-display text-xs font-bold uppercase tracking-widest rounded-xl hover:shadow-lg hover:shadow-purple-500/20 active:scale-95 duration-200 cursor-pointer text-center"
-                    >
-                      Buy Now
-                    </button>
-                    <button
-                      onClick={() => addToCart(srv)}
-                      className="w-full py-3 bg-white/5 border border-white/10 hover:bg-white/15 text-purple-300 hover:text-white font-mono text-xs tracking-wider rounded-xl transition-colors cursor-pointer"
-                    >
-                      Add To Cart
-                    </button>
-                  </div>
-
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
 
@@ -756,71 +840,135 @@ export default function App() {
             <div className="text-center max-w-2xl mx-auto mb-16 flex flex-col gap-3">
               <span className="text-xs font-mono uppercase tracking-[3px] text-purple-400 font-extrabold">// Section 05</span>
               <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white">
-                Featured Work
+                {t.projects_title}
               </h2>
               <p className="text-purple-200/60 font-light text-sm sm:text-base">
-                Click to explore live production sites compiled and calibrated carefully.
+                {t.projects_desc}
               </p>
+
+              {/* Dynamic Projects Search Bar */}
+              <div className="relative mt-5 max-w-md mx-auto w-full group">
+                <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+                  <Search className="h-4 w-4 text-purple-400 group-focus-within:text-purple-300 transition-colors" />
+                </div>
+                <input
+                  type="text"
+                  placeholder={t.projects_search_placeholder}
+                  value={projectSearchQuery}
+                  onChange={(e) => setProjectSearchQuery(e.target.value)}
+                  className="w-full pl-11 pr-10 py-3 bg-purple-950/20 border border-purple-900/40 text-sm text-white placeholder-purple-300/40 rounded-full focus:outline-none focus:border-purple-500/60 focus:ring-1 focus:ring-purple-500/30 transition-all font-mono"
+                />
+                {projectSearchQuery && (
+                  <button
+                    onClick={() => setProjectSearchQuery("")}
+                    className="absolute inset-y-0 right-4 flex items-center justify-center text-purple-400 hover:text-white transition-colors cursor-pointer"
+                    title="Clear search"
+                  >
+                    <XIcon className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {PROJECTS.map((p) => {
-                const isFeatured = p.isFeatured;
+            {(() => {
+              const filteredProjects = PROJECTS.filter((p) => {
+                const q = projectSearchQuery.toLowerCase().trim();
+                const projTrans = (PROJECTS_TRANSLATED as any)[lang][p.id] || p;
+                const projTitle = projTrans.title;
+                const projTagline = projTrans.tagline;
+
+                if (!q) return true;
                 return (
-                  <div
-                    key={p.id}
-                    className={`p-1.5 rounded-3xl bg-white/5 border ${isFeatured ? "border-purple-500/50 shadow-xl shadow-purple-500/10 md:col-span-2 grow" : "border-white/10"} hover:border-purple-500/40 overflow-hidden flex flex-col justify-between transition-all group`}
-                  >
-                    <div className="flex flex-col">
-                      {/* Image container frame */}
-                      <div className="relative aspect-video rounded-2xl overflow-hidden bg-purple-950/20">
-                        {isFeatured && (
-                          <div className="absolute top-4 left-4 z-10 px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-widest font-bold bg-amber-400 text-purple-950 shadow-md">
-                            🎯 Flagship Project
+                  projTitle.toLowerCase().includes(q) ||
+                  projTagline.toLowerCase().includes(q)
+                );
+              });
+
+              if (filteredProjects.length === 0) {
+                return (
+                  <div className="text-center py-16 bg-purple-950/10 border border-purple-900/20 rounded-3xl p-8 max-w-md mx-auto relative overflow-hidden">
+                    <div className="absolute top-0 left-0 w-32 h-32 bg-purple-600/10 rounded-full filter blur-2xl pointer-events-none" />
+                    <Search className="w-10 h-10 text-purple-400/50 mx-auto mb-4 animate-pulse" />
+                    <h3 className="text-lg font-display font-bold text-white mb-2">{t.projects_no_found}</h3>
+                    <p className="text-purple-300/60 text-xs font-mono mb-6 leading-relaxed">
+                      {t.projects_no_found_desc}
+                    </p>
+                    <button
+                      onClick={() => setProjectSearchQuery("")}
+                      className="px-5 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-mono text-xs font-bold uppercase rounded-full transition-all duration-200 cursor-pointer shadow-lg shadow-purple-500/10 hover:shadow-purple-500/20 hover:scale-105 active:scale-95"
+                    >
+                      {t.projects_reset}
+                    </button>
+                  </div>
+                );
+              }
+
+              return (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {filteredProjects.map((p) => {
+                    const isFeatured = p.isFeatured;
+                    const projTrans = (PROJECTS_TRANSLATED as any)[lang][p.id] || p;
+                    const projTitle = projTrans.title;
+                    const projTagline = projTrans.tagline;
+                    const projDesc = projTrans.description;
+
+                    return (
+                      <div
+                        key={p.id}
+                        className={`p-1.5 rounded-3xl bg-white/5 border ${isFeatured ? "border-purple-500/50 shadow-xl shadow-purple-500/10 md:col-span-2 grow" : "border-white/10"} hover:border-purple-500/40 overflow-hidden flex flex-col justify-between transition-all group`}
+                      >
+                        <div className="flex flex-col">
+                          {/* Image container frame */}
+                          <div className="relative aspect-video rounded-2xl overflow-hidden bg-purple-950/20">
+                            {isFeatured && (
+                              <div className="absolute top-4 left-4 z-10 px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-widest font-bold bg-amber-400 text-purple-950 shadow-md">
+                                {t.projects_flagship}
+                              </div>
+                            )}
+                            <img
+                              src={p.image}
+                              alt={projTitle}
+                              className="w-full h-full object-cover grayscale opacity-90 group-hover:grayscale-0 group-hover:scale-[1.03] group-hover:opacity-100 transition-all duration-700 select-none referrerPolicy='no-referrer'"
+                            />
+                            {/* Overlay with direct arrow check */}
+                            <div className="absolute inset-0 bg-[#070110]/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                              <a
+                                href={p.link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="p-4 bg-purple-600 rounded-full text-white shadow-xl hover:scale-110 active:scale-95 transition-all text-xs font-mono tracking-widest uppercase flex items-center gap-2 font-black cursor-pointer"
+                              >
+                                {t.projects_explore_live} <ExternalLink className="w-4 h-4" />
+                              </a>
+                            </div>
                           </div>
-                        )}
-                        <img
-                          src={p.image}
-                          alt={p.title}
-                          className="w-full h-full object-cover grayscale opacity-90 group-hover:grayscale-0 group-hover:scale-[1.03] group-hover:opacity-100 transition-all duration-700 select-none referrerPolicy='no-referrer'"
-                        />
-                        {/* Overlay with direct arrow check */}
-                        <div className="absolute inset-0 bg-[#070110]/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+
+                          {/* Info block text */}
+                          <div className="p-6">
+                            <div className="text-[10px] font-mono text-purple-400 tracking-[3px] uppercase mb-2 font-extrabold">{projTagline}</div>
+                            <h3 className="text-xl sm:text-2xl font-display font-black text-white">{projTitle}</h3>
+                            <p className="text-purple-200/70 text-sm font-light mt-3 leading-relaxed">{projDesc}</p>
+                          </div>
+                        </div>
+
+                        <div className="px-6 pb-6 pt-2 flex items-center justify-between border-t border-purple-950/30">
+                          <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest">{t.projects_ownership}</span>
                           <a
                             href={p.link}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-4 bg-purple-600 rounded-full text-white shadow-xl hover:scale-110 active:scale-95 transition-all text-xs font-mono tracking-widest uppercase flex items-center gap-2 font-black cursor-pointer"
+                            className="text-xs font-display font-bold text-purple-300 group-hover:text-amber-300 transition-colors flex items-center gap-1.5"
                           >
-                            Explore Project <ExternalLink className="w-4 h-4" />
+                            {t.projects_live_web} <ExternalLink className="w-4 h-4" />
                           </a>
                         </div>
+
                       </div>
-
-                      {/* Info block text */}
-                      <div className="p-6">
-                        <div className="text-[10px] font-mono text-purple-400 tracking-[3px] uppercase mb-2 font-extrabold">{p.tagline}</div>
-                        <h3 className="text-xl sm:text-2xl font-display font-black text-white">{p.title}</h3>
-                        <p className="text-purple-200/70 text-sm font-light mt-3 leading-relaxed">{p.description}</p>
-                      </div>
-                    </div>
-
-                    <div className="px-6 pb-6 pt-2 flex items-center justify-between border-t border-purple-950/30">
-                      <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Ownership Matrix: Tachin</span>
-                      <a
-                        href={p.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs font-display font-bold text-purple-300 group-hover:text-amber-300 transition-colors flex items-center gap-1.5"
-                      >
-                        Live Website <ExternalLink className="w-4 h-4" />
-                      </a>
-                    </div>
-
-                  </div>
-                );
-              })}
-            </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
           </section>
 
           {/* Quick Order Box Feature */}
@@ -830,13 +978,13 @@ export default function App() {
               
               <div className="lg:col-span-5 flex flex-col gap-4">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/50 border border-purple-700/30 text-xs font-mono text-purple-300 w-max">
-                  <MessageSquare className="w-4 h-4" /> Instant WhatsApp Action Box
+                  <MessageSquare className="w-4 h-4" /> {t.order_badge}
                 </div>
                 <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight text-white leading-tight">
-                  Launch Your Custom Project Now
+                  {t.order_title}
                 </h2>
                 <p className="text-purple-200/75 leading-relaxed font-light text-sm">
-                  Whether it is SMM Panel setup, e-commerce stores, custom copy, or digital marketing audits. Submit your details below to open a pre-filled WhatsApp thread with Tachin.
+                  {t.order_desc}
                 </p>
               </div>
 
@@ -844,36 +992,36 @@ export default function App() {
               <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl bg-[#050008]/90 border border-white/5 backdrop-blur-md flex flex-col gap-4 shadow-xl">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-2">
-                    <label className="text-xs font-mono text-purple-300 uppercase tracking-wider font-bold">Select Service Group</label>
+                    <label className="text-xs font-mono text-purple-300 uppercase tracking-wider font-bold">{t.order_service_group}</label>
                     <select
                       value={orderServiceType}
                       onChange={(e) => setOrderServiceType(e.target.value)}
                       className="p-3.5 rounded-xl bg-purple-950/30 border border-purple-900 text-purple-100 text-sm focus:outline-none focus:border-purple-500 font-mono"
                     >
-                      <option value="Web Development">Web Development</option>
-                      <option value="Graphic Design">Graphic Design</option>
-                      <option value="Digital Marketing">Digital Marketing</option>
-                      <option value="Video Editing">Video Editing</option>
-                      <option value="Copywriting">Copywriting</option>
-                      <option value="SMM Panel Services">SMM Panel Services</option>
+                      <option value="Web Development">{lang === "bn" ? "ওয়েব ডেভেলপমেন্ট" : "Web Development"}</option>
+                      <option value="Graphic Design">{lang === "bn" ? "গ্রাফিক ডিজাইন" : "Graphic Design"}</option>
+                      <option value="Digital Marketing">{lang === "bn" ? "ডিজিটাল মার্কেটিং" : "Digital Marketing"}</option>
+                      <option value="Video Editing">{lang === "bn" ? "ভিডিও এডিটিং" : "Video Editing"}</option>
+                      <option value="Copywriting">{lang === "bn" ? "কপিরাইটিং" : "Copywriting"}</option>
+                      <option value="SMM Panel Services">{lang === "bn" ? "এসএমএম প্যানেল সার্ভিস" : "SMM Panel Services"}</option>
                     </select>
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    <label className="text-xs font-mono text-purple-300 uppercase tracking-wider font-bold">Checkout Standard</label>
-                    <div className="p-3.5 bg-purple-950/10 border border-purple-900/40 rounded-xl text-xs font-mono text-amber-300 flex items-center justify-between">
-                      <span>Rate: USD/BDT</span>
-                      <span className="bg-amber-400 text-purple-950 px-2 py-0.5 rounded font-extrabold">Instant Reply</span>
+                    <label className="text-xs font-mono text-purple-300 uppercase tracking-wider font-bold">{t.order_checkout_standard}</label>
+                    <div className="p-3.5 bg-purple-950/10 border border-purple-900/40 rounded-xl text-xs font-mono text-amber-300 flex items-center justify-between font-bold">
+                      <span>{t.order_rate_info}</span>
+                      <span className="bg-amber-400 text-purple-950 px-2 py-0.5 rounded font-extrabold">{t.order_instant_reply}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <label className="text-xs font-mono text-purple-300 uppercase tracking-wider font-bold">Explain Requirements or paste file links</label>
+                  <label className="text-xs font-mono text-purple-300 uppercase tracking-wider font-bold">{t.order_explain_req}</label>
                   <textarea
                     value={orderQuery}
                     onChange={(e) => setOrderQuery(e.target.value)}
-                    placeholder="Enter project guidelines, file drive links, or questions here..."
+                    placeholder={t.order_textarea_placeholder}
                     rows={3}
                     className="p-4 rounded-xl bg-purple-950/20 border border-purple-900 placeholder:text-white/20 text-purple-100 text-sm focus:outline-none focus:border-purple-500 resize-none font-sans"
                   />
@@ -883,7 +1031,7 @@ export default function App() {
                   onClick={validateAndProceedOrder}
                   className="w-full py-4 mt-2 bg-gradient-to-r from-purple-600 via-pink-600 to-purple-800 text-white font-display text-xs font-bold uppercase tracking-widest rounded-xl hover:opacity-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-purple-500/10"
                 >
-                  <MessageSquare className="w-4 h-4" /> Send Direct WhatsApp Pre-fill
+                  <MessageSquare className="w-4 h-4" /> {t.order_btn_send}
                 </button>
               </div>
 
@@ -893,10 +1041,10 @@ export default function App() {
           {/* Core Footer */}
           <footer className="py-12 border-t border-purple-950/40 text-center flex flex-col items-center gap-6 mt-10">
             <div className="text-xl font-display font-extrabold bg-gradient-to-r from-purple-400 to-pink-300 bg-clip-text text-transparent">
-              Tachin Ahmed Rion — Founder
+              {lang === "bn" ? "তাকিন আহমেদ রিওন — প্রতিষ্ঠাতা" : "Tachin Ahmed Rion — Founder"}
             </div>
             <div className="text-xs font-mono tracking-widest text-purple-200/50 uppercase max-w-lg leading-relaxed">
-              Premium Web Experience Dev • Digital Visuals Specialist • Dhaka, Bangladesh
+              {t.footer_tagline}
             </div>
             
             {/* Branded Vector Icons Row in Footer */}
@@ -928,10 +1076,17 @@ export default function App() {
             </div>
           </footer>
 
-        </main>
+        </motion.main>
       ) : (
         /* Multi-Page Payment & Interactive Checkout Flow */
-        <main className="relative z-10 max-w-3xl mx-auto px-6 py-12">
+        <motion.main
+          key="checkout"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.35, ease: "easeOut" }}
+          className="relative z-10 max-w-3xl mx-auto px-6 py-12"
+        >
           
           <div className="mb-10 text-center sm:text-left flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-purple-950/40 pb-6">
             <div>
@@ -1183,8 +1338,9 @@ export default function App() {
             </div>
           )}
 
-        </main>
+        </motion.main>
       )}
+      </AnimatePresence>
 
       {/* Slide-out Cart Drawer */}
       {isCartOpen && (
@@ -1196,7 +1352,7 @@ export default function App() {
               {/* Header */}
               <div className="flex items-center justify-between border-b border-purple-950/40 pb-4 mb-6">
                 <div className="flex items-center gap-2 font-display font-extrabold text-lg text-white">
-                  <ShoppingCart className="w-5 h-5 text-purple-400" /> Your Shopping Cart
+                  <ShoppingCart className="w-5 h-5 text-purple-400" /> {t.cart_title}
                 </div>
                 <button
                   onClick={() => setIsCartOpen(false)}
@@ -1211,12 +1367,12 @@ export default function App() {
               {cart.length === 0 ? (
                 <div className="text-center py-16 flex flex-col items-center gap-4">
                   <ShoppingCart className="w-12 h-12 text-white/10" />
-                  <p className="text-sm font-mono text-white/40">Your current cart is empty.</p>
+                  <p className="text-sm font-mono text-white/40">{t.cart_empty}</p>
                   <button
                     onClick={() => setIsCartOpen(false)}
                     className="mt-2 text-xs font-mono text-purple-400 hover:text-purple-300 underline underline-offset-4 cursor-pointer"
                   >
-                    Pick a service package
+                    {t.cart_pick_service}
                   </button>
                 </div>
               ) : (
@@ -1237,7 +1393,7 @@ export default function App() {
                           }}
                           className="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 rounded-lg text-white text-[10px] font-mono uppercase tracking-wider transition-colors cursor-pointer"
                         >
-                          Checkout
+                          {lang === "bn" ? "চেকআউট" : "Checkout"}
                         </button>
                         <button
                           onClick={() => removeFromCart(item.id)}
@@ -1257,13 +1413,13 @@ export default function App() {
             {cart.length > 0 && (
               <div className="border-t border-purple-950/40 pt-6">
                 <div className="flex justify-between items-baseline mb-6 font-mono">
-                  <span className="text-sm text-white/50">Total Amount:</span>
+                  <span className="text-sm text-white/50">{t.cart_total}</span>
                   <div className="text-right">
                     <div className="text-xl font-display font-black text-amber-300">
                       ৳{cart.reduce((sum, i) => sum + i.priceBDT, 0).toLocaleString()} BDT
                     </div>
                     <span className="text-[10px] font-bold uppercase text-purple-300">
-                      Equivalent to ${cart.reduce((sum, i) => sum + i.priceUSD, 0)} USD Included
+                      {t.cart_total_equiv} ${cart.reduce((sum, i) => sum + i.priceUSD, 0)} USD Included
                     </span>
                   </div>
                 </div>
@@ -1277,7 +1433,7 @@ export default function App() {
                     }}
                     className="w-full py-3.5 bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl text-white font-display text-xs font-bold uppercase tracking-widest text-center cursor-pointer hover:shadow-lg hover:shadow-purple-500/10"
                   >
-                    Direct Checkout
+                    {t.cart_direct_checkout}
                   </button>
                   <button
                     onClick={() => {
@@ -1287,7 +1443,7 @@ export default function App() {
                     }}
                     className="w-full py-3.5 bg-white/5 border border-white/10 hover:bg-white/10 rounded-xl text-purple-300 text-center text-xs font-mono tracking-wider cursor-pointer transition-colors"
                   >
-                    WhatsApp Bulk
+                    {t.cart_whatsapp_bulk}
                   </button>
                 </div>
               </div>

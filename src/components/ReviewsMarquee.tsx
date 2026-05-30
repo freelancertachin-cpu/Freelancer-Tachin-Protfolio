@@ -1,6 +1,11 @@
 import { REVIEWS, Review } from "../data";
+import { REVIEWS_TRANSLATED } from "../translations";
 
-export default function ReviewsMarquee() {
+interface ReviewsMarqueeProps {
+  lang?: "en" | "bn";
+}
+
+export default function ReviewsMarquee({ lang = "en" }: ReviewsMarqueeProps) {
   // Let's divide reviews into two parts to populate two parallel scrolling lines
   const row1 = REVIEWS.slice(0, 25);
   const row2 = REVIEWS.slice(25, 50);
@@ -10,6 +15,10 @@ export default function ReviewsMarquee() {
     const fullStars = Math.floor(rev.stars);
     const halfStar = rev.stars % 1 !== 0;
     const starString = "★".repeat(fullStars) + (halfStar ? "½" : "") + "☆".repeat(5 - Math.ceil(rev.stars));
+
+    const translatedText = lang === "bn"
+      ? (REVIEWS_TRANSLATED.bn[(rev.id - 1) % REVIEWS_TRANSLATED.bn.length] || rev.text)
+      : rev.text;
 
     return (
       <div
@@ -25,7 +34,7 @@ export default function ReviewsMarquee() {
 
           {/* Testimonial text */}
           <p className="text-gray-300 text-xs sm:text-sm font-light leading-relaxed mb-6 group-hover:text-white transition-colors duration-200">
-            “{rev.text}”
+            “{translatedText}”
           </p>
         </div>
 

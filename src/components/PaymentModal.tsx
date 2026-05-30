@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Copy, AlertCircle, CheckCircle, Shield, ArrowLeft } from "lucide-react";
 import { Service } from "../data";
+import { TRANSLATIONS } from "../translations";
 
 interface PaymentModalProps {
   isOpen: boolean;
@@ -8,6 +9,7 @@ interface PaymentModalProps {
   service: Service | null;
   initialPaymentMethod: "bkash" | "nagad" | "rocket";
   onSuccess: (transactionId: string, paymentMethod: string, customerPhone: string) => void;
+  lang?: "en" | "bn";
 }
 
 export default function PaymentModal({
@@ -16,6 +18,7 @@ export default function PaymentModal({
   service,
   initialPaymentMethod,
   onSuccess,
+  lang = "en",
 }: PaymentModalProps) {
   const [method, setMethod] = useState<"bkash" | "nagad" | "rocket">(initialPaymentMethod);
   const [transactionId, setTransactionId] = useState("");
@@ -23,6 +26,8 @@ export default function PaymentModal({
   const [copiedText, setCopiedText] = useState("");
   const [invoiceId, setInvoiceId] = useState("");
   const [countdown, setCountdown] = useState(599); // 9 minutes 59 seconds countdown timer
+
+  const t = TRANSLATIONS[lang];
 
   useEffect(() => {
     if (isOpen) {
@@ -62,11 +67,11 @@ export default function PaymentModal({
   const handleConfirmOrder = () => {
     const cleanTxId = transactionId.trim();
     if (!cleanTxId) {
-      setErrorMessage("অনুগ্রহ করে ট্রানজেকশন আইডি প্রদান করুন। (Please enter the Transaction ID.)");
+      setErrorMessage(lang === "bn" ? "অনুগ্রহ করে ট্রানজেকশন আইডি প্রদান করুন।" : "Please enter the Transaction ID.");
       return;
     }
     if (cleanTxId.length < 5) {
-      setErrorMessage("ভুল ট্রানজেকশন আইডি। ন্যূনতম ৫ অক্ষরের হতে হবে। (Invalid Transaction ID.)");
+      setErrorMessage(lang === "bn" ? "ভুল ট্রানজেকশন আইডি। ন্যূনতম ৫ অক্ষরের হতে হবে।" : "Invalid Transaction ID. Must be at least 5 characters.");
       return;
     }
     
@@ -93,7 +98,7 @@ export default function PaymentModal({
             </div>
 
             <div className="flex flex-col gap-1 mb-6">
-              <span className="text-xs font-mono text-purple-400 uppercase tracking-widest">Selected Service</span>
+              <span className="text-xs font-mono text-purple-400 uppercase tracking-widest">{t.payment_selected_pack}</span>
               <h3 className="text-xl font-display font-black text-white">{service.name}</h3>
               <p className="text-xs text-purple-200/60 mt-1 font-light">Direct priority support from Tachin Ahmed included.</p>
             </div>
@@ -111,18 +116,18 @@ export default function PaymentModal({
             </div>
 
             {/* Step instructions */}
-            <div className="text-xs font-mono text-purple-300/80 leading-relaxed flex flex-col gap-3">
+            <div className="text-xs font-mono text-purple-300/80 leading-relaxed flex flex-col gap-3 font-semibold">
               <p className="flex items-start gap-2">
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0" />
-                <span>বিকাশ, নগদ বা রকেট সিলেক্ট করে সেন্ড মানি সম্পুর্ন করুন।</span>
+                <span>{lang === "bn" ? "বিকাশ, নগদ বা রকেট সিলেক্ট করে সেন্ড মানি সম্পূর্ণ করুন।" : "Select bKash, Nagad, or Rocket to complete Send Money."}</span>
               </p>
               <p className="flex items-start gap-2">
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0" />
-                <span>মালিকের মোবাইল নাম্বার: <strong className="text-white hover:underline">{receiverNumber}</strong></span>
+                <span>{lang === "bn" ? "মালিকের মোবাইল নাম্বার: " : "Owner Number: "}<strong className="text-white hover:underline">{receiverNumber}</strong></span>
               </p>
               <p className="flex items-start gap-2">
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0" />
-                <span>পেমেন্ট এর ট্রানজেকশন আইডি দিয়ে কনফার্ম করুন।</span>
+                <span>{lang === "bn" ? "পেমেন্টের ট্রানজেকশন আইডি দিয়ে কনফার্ম করুন।" : "Confirm your order by putting payment Transaction ID."}</span>
               </p>
             </div>
           </div>
@@ -132,11 +137,11 @@ export default function PaymentModal({
               onClick={onClose}
               className="text-xs font-mono text-purple-400 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to App
+              <ArrowLeft className="w-3.5 h-3.5" /> {lang === "bn" ? "অ্যাপে ফিরে যান" : "Back to App"}
             </button>
             <div className="flex items-center gap-2">
               <span className={`w-2.5 h-2.5 rounded-full animate-ping ${method === "bkash" ? "bg-[#e2125d]" : method === "nagad" ? "bg-[#F05A28]" : "bg-[#8c329c]"}`} />
-              <span className="text-[10px] font-mono text-purple-400 uppercase tracking-widest">{method} Portal active</span>
+              <span className="text-[10px] font-mono text-purple-400 uppercase tracking-widest">{method} {lang === "bn" ? "পোর্টাল সক্রিয়" : "Portal active"}</span>
             </div>
           </div>
         </div>
@@ -242,7 +247,7 @@ export default function PaymentModal({
                   onClick={onClose}
                   className="flex-1 py-2.5 bg-white border border-neutral-300 rounded font-bold font-sans text-xs text-neutral-500 hover:bg-neutral-50 hover:text-neutral-700 active:scale-95 transition-all text-center cursor-pointer"
                 >
-                  Cancel
+                  {lang === "bn" ? "বাতিল করুন" : "Cancel"}
                 </button>
                 <button
                   onClick={handleConfirmOrder}
@@ -252,7 +257,7 @@ export default function PaymentModal({
                     color: transactionId.trim().length >= 5 ? "#ffffff" : "#a6a6a8" 
                   }}
                 >
-                  Confirm Order
+                  {lang === "bn" ? "অর্ডার নিশ্চিত করুন" : "Confirm Order"}
                 </button>
               </div>
 
@@ -377,7 +382,7 @@ export default function PaymentModal({
                   onClick={handleConfirmOrder}
                   className="w-full py-3 bg-[#F05A28] text-white rounded-xl text-center font-bold text-xs uppercase tracking-widest hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer shadow-md shadow-orange-500/10"
                 >
-                  Confirm Order
+                  {lang === "bn" ? "অর্ডার নিশ্চিত করুন" : "Confirm Order"}
                 </button>
 
               </div>
@@ -468,7 +473,7 @@ export default function PaymentModal({
                   onClick={handleConfirmOrder}
                   className="w-full py-3 bg-[#8c329c] hover:bg-[#7a2c88] text-white rounded-xl font-bold font-sans text-xs uppercase tracking-widest text-center transition-all cursor-pointer mt-1"
                 >
-                  Confirm Order
+                  {lang === "bn" ? "অর্ডার নিশ্চিত করুন" : "Confirm Order"}
                 </button>
               </div>
 
