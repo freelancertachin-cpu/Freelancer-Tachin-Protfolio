@@ -28,12 +28,14 @@ import {
   HelpCircle,
   Search,
   Sun,
-  Moon
+  Moon,
+  Download
 } from "lucide-react";
-import { REVIEWS, PROJECTS, SERVICES, SOCIALS, STATS, Service } from "./data";
+import { REVIEWS, PROJECTS, SERVICES, SOCIALS, STATS, Service, Project } from "./data";
 import ThreeDCharacter from "./components/ThreeDCharacter";
 import ReviewsMarquee from "./components/ReviewsMarquee";
 import PaymentModal from "./components/PaymentModal";
+import ProjectDetailsModal from "./components/ProjectDetailsModal";
 import CustomCursor from "./components/CustomCursor";
 import { motion, AnimatePresence } from "motion/react";
 import { TRANSLATIONS, PROJECTS_TRANSLATED, SERVICES_TRANSLATED, STATS_TRANSLATED } from "./translations";
@@ -118,6 +120,10 @@ export default function App() {
   // Navigation & Page routing state
   const [activeTab, setActiveTab] = useState<"home" | "payment">("home");
   const [projectSearchQuery, setProjectSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<"all" | "featured" | "ecommerce" | "branding">("all");
+  const [projectSortBy, setProjectSortBy] = useState<"featured" | "newest">("featured");
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [activeGalleryIndex, setActiveGalleryIndex] = useState<number>(0);
   
   // Theme state: dark (default) or light (high-contrast light theme)
   const [theme, setTheme] = useState<"dark" | "light">(() => {
@@ -145,7 +151,190 @@ export default function App() {
   }, [lang]);
 
   const t = TRANSLATIONS[lang];
-  
+
+  // Automatic high-fidelity client-side PDF document generator
+  const [isDownloadingResume, setIsDownloadingResume] = useState(false);
+
+  const handleDownloadResume = async () => {
+    setIsDownloadingResume(true);
+    try {
+      const { jsPDF } = await import("jspdf");
+      const doc = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+      });
+
+      // Dimension mappings
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+
+      // Top Header Backdrop
+      doc.setFillColor(11, 4, 20);
+      doc.rect(0, 0, pageWidth, 52, "F");
+
+      // Dynamic aesthetic color bars on very top edge
+      doc.setFillColor(139, 92, 246);
+      doc.rect(0, 0, pageWidth / 2, 4, "F");
+      doc.setFillColor(236, 72, 153);
+      doc.rect(pageWidth / 2, 0, pageWidth / 2, 4, "F");
+
+      // Author Title branding text
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(22);
+      doc.text("TACHIN AHMED RION", 15, 18);
+
+      doc.setTextColor(244, 180, 26);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.text("FOUNDER / DIGITAL MEDIA CRAFTSMAN / AUTONOMOUS AI OWNER", 15, 25);
+
+      // Contact detail lines
+      doc.setTextColor(215, 215, 225);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.text("Email: hackeristhekonar@gmail.com  |  Portfolio: https://tachin-ahmed.com", 15, 33);
+      doc.text("Location: Dhaka, Bangladesh  |  WhatsApp Hotline: Active Online Support", 15, 38);
+      doc.text("Operational Projects: Tachin AI Server, VintoreX Shop, Vintoxbd, Vintorex Resell Networks", 15, 43);
+
+      let y = 65;
+
+      // Consistent Section builder
+      const addHeaderSection = (title: string) => {
+        doc.setFillColor(139, 92, 246);
+        doc.rect(15, y - 4, 3, 5, "F");
+
+        doc.setTextColor(11, 4, 20);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11);
+        doc.text(title.toUpperCase(), 21, y);
+
+        doc.setDrawColor(220, 225, 235);
+        doc.setLineWidth(0.3);
+        doc.line(15, y + 2.5, pageWidth - 15, y + 2.5);
+        y += 11;
+      };
+
+      // 1. Executive overview block
+      addHeaderSection("Professional Summary & Vision");
+      doc.setTextColor(60, 60, 70);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      const summaryLines = doc.splitTextToSize(
+        "Tachin Ahmed Rion runs comprehensive digital commerce and self-hosted automation channels. Operating directly for international and desktop-responsive frameworks, he engineers premium interactive digital structures, bullet-proof mobile checkout tunnels, and smart AI servers designed to rank fast, look exquisite, and convert every digital footprint. Over 2,000+ satisfied clients worldwide have collaborated with Tachin's custom agency solutions.",
+        pageWidth - 30
+      );
+      doc.text(summaryLines, 15, y);
+      y += summaryLines.length * 4.5 + 6;
+
+      // 2. Technical Stack Competency Matrix
+      addHeaderSection("Expertise & Mastery Matrix");
+      doc.setTextColor(60, 60, 70);
+
+      const skillsGrid = [
+        { cat: "Web application engineering:", tools: "React 19, Node.js, Express, TypeScript, Vite.js, REST APIs, WebSockets" },
+        { cat: "Marketing & optimizations:", tools: "SMM Panel Integration, Facebook Conversions, Auditing, Targeted Campaigns" },
+        { cat: "Visual crafts & designs:", tools: "Cinematic Video Editing, Branding Guidelines, Vector Illustration, Custom Lookbooks" },
+        { cat: "Client services:", tools: "Instant Support, Custom WhatsApp checkout gateways, Conversion Rate Tuning" }
+      ];
+
+      skillsGrid.forEach((sk) => {
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9);
+        doc.text(`* ${sk.cat}`, 15, y);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.text(sk.tools, 65, y);
+        y += 5.5;
+      });
+      y += 5;
+
+      // 3. Featured Projects Showcase
+      addHeaderSection("Production Projects Showcase");
+
+      const projectsData = [
+        {
+          name: "1. Tachin AI Server (Self-Hosted Intelligence)",
+          tech: "React, Express, Node.js, WebSockets, Gemini API",
+          desc: "A powerful, self-owned AI server delivering advanced NLP features, automated triggers, and smart reporting widgets. Fully calibrated for secure business automation without monthly subscription reliance."
+        },
+        {
+          name: "2. VintoreX Shop (Premium Lifestyle E-Commerce)",
+          tech: "React, Vite, Tailwind CSS, WhatsApp API Integration",
+          desc: "Speed-tuned digital showcase presenting high-end apparel and gear across Bangladesh. Integrated with direct 1-click cart flows, WhatsApp order builders, and streamlined manual payment guides."
+        },
+        {
+          name: "3. Vintoxbd (Brand & Lookbook Merchandise Portal)",
+          tech: "Branding Kits, Styled Lookbooks, Copywriting",
+          desc: "Interactive visual lookbooks replacing standard list displays. Incorporates user social engagement and customer-specific product feedback arrays directly to accelerate brand trust."
+        }
+      ];
+
+      projectsData.forEach((prj) => {
+        doc.setTextColor(11, 4, 20);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.text(prj.name, 15, y);
+
+        doc.setTextColor(139, 92, 246);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.text(`[${prj.tech}]`, pageWidth - 15, y, { align: "right" });
+
+        y += 4;
+
+        doc.setTextColor(80, 80, 90);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8.5);
+        const pDesc = doc.splitTextToSize(prj.desc, pageWidth - 30);
+        doc.text(pDesc, 15, y);
+        y += pDesc.length * 4.2 + 5;
+      });
+
+      y += 2;
+      doc.setFillColor(250, 245, 255);
+      doc.setDrawColor(233, 213, 255);
+      doc.rect(15, y, pageWidth - 30, 16, "FD");
+
+      doc.setTextColor(107, 33, 168);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9.5);
+      doc.text("GLOBAL TRUST MATRIX VERIFICATION", 20, y + 5);
+
+      doc.setTextColor(80, 80, 90);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.text("Completed over 2,000+ orders across United States, France, Germany, Singapore, and Australia with high conversion rates.", 20, y + 10);
+
+      // Aesthetic dark colored footer decoration
+      doc.setFillColor(11, 4, 20);
+      doc.rect(0, pageHeight - 15, pageWidth, 15, "F");
+
+      doc.setFillColor(139, 92, 246);
+      doc.rect(0, pageHeight - 15, pageWidth / 2, 1.5, "F");
+      doc.setFillColor(236, 72, 153);
+      doc.rect(pageWidth / 2, pageHeight - 15, pageWidth / 2, 1.5, "F");
+
+      doc.setTextColor(180, 180, 200);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.5);
+      doc.text("Generated directly via browser engine client sandbox. All rights reserved (c) 2026.", 15, pageHeight - 6);
+      doc.text("https://tachin-ahmed.com", pageWidth - 15, pageHeight - 6, { align: "right" });
+
+      doc.save("Tachin_Ahmed_Rion_Resume.pdf");
+
+      if (setToastMessage) {
+        setToastMessage(lang === "bn" ? "রেজুমে পিডিএফ ডাউনলোড সফল হয়েছে!" : "Resume PDF downloaded successfully!");
+      }
+
+    } catch (error) {
+      console.error("PDF generation failed:", error);
+    } finally {
+      setIsDownloadingResume(false);
+    }
+  };
+
   // Checkout detail state
   const [checkoutService, setCheckoutService] = useState<Service | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<"bkash" | "nagad" | "rocket">("bkash");
@@ -369,6 +558,17 @@ export default function App() {
               </button>
             )}
 
+            {/* Elegant Resume Download Navbar Button */}
+            <button
+              onClick={handleDownloadResume}
+              disabled={isDownloadingResume}
+              className="hidden lg:flex items-center gap-1.5 px-3 py-2 text-xs font-mono font-bold uppercase tracking-wider rounded-xl bg-purple-950/45 border border-purple-500/25 hover:border-purple-400/50 text-purple-200 hover:text-white hover:bg-purple-900/30 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+              title={isDownloadingResume ? t.btn_downloading : t.btn_download_resume}
+            >
+              <Download className="w-3.5 h-3.5 text-pink-400 shrink-0" />
+              {isDownloadingResume ? t.btn_downloading : t.btn_download_resume}
+            </button>
+
             {/* Language Toggle Slider Pill */}
             <div className="relative p-1 rounded-full bg-purple-950/45 border border-purple-900/50 flex items-center justify-between gap-1 h-[42px] select-none shadow-inner shrink-0 scale-90 sm:scale-100 origin-center">
               <button
@@ -465,6 +665,14 @@ export default function App() {
                 >
                   {t.btn_whatsapp_order}
                 </a>
+                <button
+                  onClick={handleDownloadResume}
+                  disabled={isDownloadingResume}
+                  className="px-8 py-4 bg-purple-950/40 border border-purple-500/30 hover:border-purple-400/60 rounded-2xl text-purple-200 hover:text-white font-semibold flex items-center justify-center gap-2 transform hover:-translate-y-1 active:translate-y-0 transition-all font-display text-sm tracking-wide text-center w-full sm:w-auto cursor-pointer disabled:opacity-55"
+                >
+                  <Download className="w-4 h-4 text-pink-400 shrink-0" />
+                  {isDownloadingResume ? t.btn_downloading : t.btn_download_resume}
+                </button>
               </div>
 
               {/* Homepage Hero Original Branded Vector Connections line */}
@@ -868,10 +1076,62 @@ export default function App() {
                   </button>
                 )}
               </div>
+
+              {/* Filter and Sort Row */}
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 max-w-4xl mx-auto border-t border-purple-950/20 pt-6">
+                {/* Dynamic Project Category Filter Tabs */}
+                <div className="flex flex-wrap gap-2 justify-center sm:justify-start">
+                  {[
+                    { id: "all", label: t.projects_all },
+                    { id: "featured", label: t.projects_cat_featured },
+                    { id: "ecommerce", label: t.projects_cat_ecommerce },
+                    { id: "branding", label: t.projects_cat_branding },
+                  ].map((cat) => {
+                    const isActive = selectedCategory === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        onClick={() => setSelectedCategory(cat.id as any)}
+                        className={`px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider rounded-full transition-all duration-300 cursor-pointer border ${
+                          isActive
+                            ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white border-transparent shadow-lg shadow-purple-500/20 scale-105"
+                            : "bg-purple-950/20 hover:bg-purple-900/30 text-purple-300 border-purple-900/40 hover:border-purple-800/60"
+                        }`}
+                      >
+                        {cat.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Sort Option Dropdown */}
+                <div className="flex items-center gap-2 font-mono text-xs">
+                  <span className="text-purple-300/60 uppercase tracking-wider font-semibold">{t.sort_label}</span>
+                  <div className="relative">
+                    <select
+                      value={projectSortBy}
+                      onChange={(e) => setProjectSortBy(e.target.value as any)}
+                      className="appearance-none bg-[#050008]/90 border border-purple-900/40 text-purple-200 pl-4 pr-10 py-2 rounded-xl text-xs font-bold focus:outline-none focus:border-purple-500/60 cursor-pointer select-none ring-0 focus:ring-1 focus:ring-purple-500/30 transition-all uppercase tracking-wider"
+                    >
+                      <option value="featured" className="bg-[#050008] text-purple-200">{t.sort_featured}</option>
+                      <option value="newest" className="bg-[#050008] text-purple-200">{t.sort_newest}</option>
+                    </select>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-purple-400">
+                      <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {(() => {
               const filteredProjects = PROJECTS.filter((p) => {
+                if (selectedCategory !== "all" && p.category !== selectedCategory) {
+                  return false;
+                }
+
                 const q = projectSearchQuery.toLowerCase().trim();
                 const projTrans = (PROJECTS_TRANSLATED as any)[lang][p.id] || p;
                 const projTitle = projTrans.title;
@@ -884,7 +1144,24 @@ export default function App() {
                 );
               });
 
-              if (filteredProjects.length === 0) {
+              // Apply dynamic sorting: Newest vs Featured
+              const sortedProjects = [...filteredProjects].sort((a, b) => {
+                if (projectSortBy === "newest") {
+                  const dateA = a.date || "";
+                  const dateB = b.date || "";
+                  return dateB.localeCompare(dateA); // Newer codes first
+                } else {
+                  // "featured" sort: isFeatured on top, then default PROJECTS array order
+                  const featA = a.isFeatured ? 1 : 0;
+                  const featB = b.isFeatured ? 1 : 0;
+                  if (featA !== featB) {
+                    return featB - featA;
+                  }
+                  return PROJECTS.indexOf(a) - PROJECTS.indexOf(b);
+                }
+              });
+
+              if (sortedProjects.length === 0) {
                 return (
                   <div className="text-center py-16 bg-purple-950/10 border border-purple-900/20 rounded-3xl p-8 max-w-md mx-auto relative overflow-hidden">
                     <div className="absolute top-0 left-0 w-32 h-32 bg-purple-600/10 rounded-full filter blur-2xl pointer-events-none" />
@@ -894,7 +1171,11 @@ export default function App() {
                       {t.projects_no_found_desc}
                     </p>
                     <button
-                      onClick={() => setProjectSearchQuery("")}
+                      onClick={() => {
+                        setProjectSearchQuery("");
+                        setSelectedCategory("all");
+                        setProjectSortBy("featured");
+                      }}
                       className="px-5 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-mono text-xs font-bold uppercase rounded-full transition-all duration-200 cursor-pointer shadow-lg shadow-purple-500/10 hover:shadow-purple-500/20 hover:scale-105 active:scale-95"
                     >
                       {t.projects_reset}
@@ -905,7 +1186,7 @@ export default function App() {
 
               return (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  {filteredProjects.map((p) => {
+                  {sortedProjects.map((p) => {
                     const isFeatured = p.isFeatured;
                     const projTrans = (PROJECTS_TRANSLATED as any)[lang][p.id] || p;
                     const projTitle = projTrans.title;
@@ -915,7 +1196,11 @@ export default function App() {
                     return (
                       <div
                         key={p.id}
-                        className={`p-1.5 rounded-3xl bg-white/5 border ${isFeatured ? "border-purple-500/50 shadow-xl shadow-purple-500/10 md:col-span-2 grow" : "border-white/10"} hover:border-purple-500/40 overflow-hidden flex flex-col justify-between transition-all group`}
+                        onClick={() => {
+                          setSelectedProject(p);
+                          setActiveGalleryIndex(0);
+                        }}
+                        className={`p-1.5 rounded-3xl bg-white/5 border ${isFeatured ? "border-purple-500/50 shadow-xl shadow-purple-500/10 md:col-span-2 grow" : "border-white/10"} hover:border-purple-500/40 overflow-hidden flex flex-col justify-between transition-all group cursor-pointer`}
                       >
                         <div className="flex flex-col">
                           {/* Image container frame */}
@@ -930,16 +1215,18 @@ export default function App() {
                               alt={projTitle}
                               className="w-full h-full object-cover grayscale opacity-90 group-hover:grayscale-0 group-hover:scale-[1.03] group-hover:opacity-100 transition-all duration-700 select-none referrerPolicy='no-referrer'"
                             />
-                            {/* Overlay with direct arrow check */}
+                            {/* Overlay with details action trigger */}
                             <div className="absolute inset-0 bg-[#070110]/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                              <a
-                                href={p.link}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="p-4 bg-purple-600 rounded-full text-white shadow-xl hover:scale-110 active:scale-95 transition-all text-xs font-mono tracking-widest uppercase flex items-center gap-2 font-black cursor-pointer"
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedProject(p);
+                                  setActiveGalleryIndex(0);
+                                }}
+                                className="p-4 bg-purple-600 rounded-full text-white shadow-xl hover:scale-110 active:scale-95 transition-all text-xs font-mono tracking-widest uppercase flex items-center gap-2 font-black cursor-pointer border-0"
                               >
-                                {t.projects_explore_live} <ExternalLink className="w-4 h-4" />
-                              </a>
+                                {t.projects_view_details} <ExternalLink className="w-4 h-4" />
+                              </button>
                             </div>
                           </div>
 
@@ -953,14 +1240,16 @@ export default function App() {
 
                         <div className="px-6 pb-6 pt-2 flex items-center justify-between border-t border-purple-950/30">
                           <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest">{t.projects_ownership}</span>
-                          <a
-                            href={p.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs font-display font-bold text-purple-300 group-hover:text-amber-300 transition-colors flex items-center gap-1.5"
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedProject(p);
+                              setActiveGalleryIndex(0);
+                            }}
+                            className="text-xs font-display font-bold text-purple-300 group-hover:text-amber-300 transition-colors flex items-center gap-1.5 cursor-pointer bg-transparent border-0 hover:scale-105"
                           >
-                            {t.projects_live_web} <ExternalLink className="w-4 h-4" />
-                          </a>
+                            {t.projects_view_details} <ExternalLink className="w-4 h-4" />
+                          </button>
                         </div>
 
                       </div>
@@ -1460,6 +1749,15 @@ export default function App() {
         service={checkoutService}
         initialPaymentMethod={paymentMethod}
         onSuccess={handlePaymentModalSuccess}
+      />
+
+      {/* Elegant Portfolio Project Details Modal with slider gallery, technology indicators and rich description specs */}
+      <ProjectDetailsModal
+        isOpen={selectedProject !== null}
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+        t={t}
+        lang={lang}
       />
 
       {/* Global Interactive Notification Toast element */}

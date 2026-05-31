@@ -14,6 +14,12 @@ export interface Project {
   image: string;
   link: string;
   isFeatured?: boolean;
+  category: "featured" | "ecommerce" | "branding";
+  date?: string; // Format: YYYY-MM-DD
+  gallery?: string[];
+  longDescription?: string;
+  techStack?: string[];
+  features?: string[];
 }
 
 export interface Service {
@@ -386,7 +392,23 @@ export const PROJECTS: Project[] = [
     description: "A powerful, self-owned AI server delivering advanced NLP capabilities, automated solutions, and smart workflows. Fully calibrated for business intelligence.",
     image: "https://private-user-images.githubusercontent.com/22714469/403486014-3c4557e7-6392-4928-b8a9-7b2476ef4edd.png",
     link: "https://tachin-ai-server--tachinahmed.replit.app/",
-    isFeatured: true
+    isFeatured: true,
+    category: "featured",
+    date: "2026-05-15",
+    techStack: ["React", "Express", "Node.js", "Tailwind CSS", "Gemini API"],
+    features: [
+      "Proprietary natural language comprehension engines",
+      "Robust automation hooks for workspace triggers",
+      "Custom business intelligence reporting dashboard",
+      "Live performance analytics stream via WebSockets"
+    ],
+    gallery: [
+      "https://private-user-images.githubusercontent.com/22714469/403486014-3c4557e7-6392-4928-b8a9-7b2476ef4edd.png",
+      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=1200&q=80"
+    ],
+    longDescription: "Tachin AI is a flagship automation platform designed to deploy self-hosted intelligence on client workflows. Built to bridge advanced natural language models with routine database triggers, it completely re-imagines how business automation operates without third-party reliance."
   },
   {
     id: "vintorex-shop",
@@ -394,7 +416,23 @@ export const PROJECTS: Project[] = [
     tagline: "E-Commerce",
     description: "Premium retail store delivering high-end fashion, tech accessories, and lifestyle goods with lightning-fast delivery across Bangladesh.",
     image: "https://blogger.googleusercontent.com/img/a/AVvXsEhZOWlu8J_GUvOg5k-2eYu_JI6CgjjIBAnd9aMLmIAQuVoyKQnWd7XhCL_pUssu-UVTG6STWPemWRuenOgQG5m9tbV_GW1gMhO3LP2y8IDAUHW6e0nB8C-kG9PwxQsMMJo93hel3mkzHUVkxyKSq5htMicl8gHxv1cHgpRMSLUyN2LLm2XchbrBqXIvajs=w320-h320",
-    link: "https://www.facebook.com/share/1CjhN8K5Sn/"
+    link: "https://www.facebook.com/share/1CjhN8K5Sn/",
+    category: "ecommerce",
+    date: "2026-05-25",
+    techStack: ["React", "Vite", "Tailwind CSS", "Social API"],
+    features: [
+      "Slick catalogs optimized for mobile-first scrolling",
+      "Frictionless order confirmation pathways",
+      "Instant loading and highly performant layouts",
+      "In-app dynamic support box with WhatsApp routing"
+    ],
+    gallery: [
+      "https://blogger.googleusercontent.com/img/a/AVvXsEhZOWlu8J_GUvOg5k-2eYu_JI6CgjjIBAnd9aMLmIAQuVoyKQnWd7XhCL_pUssu-UVTG6STWPemWRuenOgQG5m9tbV_GW1gMhO3LP2y8IDAUHW6e0nB8C-kG9PwxQsMMJo93hel3mkzHUVkxyKSq5htMicl8gHxv1cHgpRMSLUyN2LLm2XchbrBqXIvajs=w320-h320",
+      "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80"
+    ],
+    longDescription: "VintoreX Shop.bd is a high-performance fashion and lifestyle storefront integrated with local fulfillment platforms. Its interface combines immersive visual storytelling with a micro-conversion engine, reducing checkout abandonment while offering a stunning design presentation."
   },
   {
     id: "vintoxbd",
@@ -402,7 +440,23 @@ export const PROJECTS: Project[] = [
     tagline: "Brand & Social Commerce",
     description: "A curated modern lifestyle and creative merchandise brand centered on strong social presence and customer relationships.",
     image: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgpH8C0DNiqU7IdbjLs4_oVE_8reiTx0jKbH_HbTi2fnVwFvjJoeAiJd52RgsmEjVDBMbvEnB95hhXFYbaNH-fssxAa6i6eDnK3-CgMI62YJ8uZAj2_Ak1wHgX01WVf-0mTCl6Dd116q0sjf3oRxcOPw07fXH-yaLgqjcQcIFA7-jCa2b2BEA-vB4-LDsQ/w400-h395/645641622_122110314705236958_3710449495955151941_n.jpg",
-    link: "https://www.facebook.com/share/1GrG7xvJks/"
+    link: "https://www.facebook.com/share/1GrG7xvJks/",
+    category: "branding",
+    date: "2026-04-10",
+    techStack: ["Branding", "Creative Copywriting", "Social Commerce"],
+    features: [
+      "Custom typography guidelines and branding assets",
+      "Immersive lookbooks with integrated user feeds",
+      "Compelling product narratives built for social shareability",
+      "Organic growth loops using brand identity kits"
+    ],
+    gallery: [
+      "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgpH8C0DNiqU7IdbjLs4_oVE_8reiTx0jKbH_HbTi2fnVwFvjJoeAiJd52RgsmEjVDBMbvEnB95hhXFYbaNH-fssxAa6i6eDnK3-CgMI62YJ8uZAj2_Ak1wHgX01WVf-0mTCl6Dd116q0sjf3oRxcOPw07fXH-yaLgqjcQcIFA7-jCa2b2BEA-vB4-LDsQ/w400-h395/645641622_122110314705236958_3710449495955151941_n.jpg",
+      "https://images.unsplash.com/photo-1511556532299-8f662fc26c06?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1200&q=80"
+    ],
+    longDescription: "Vintoxbd establishes a modern lifestyle footprint using an interactive social commerce loop. Moving away from standard sterile grid lists, it treats products as interactive visual narratives that integrate with the customer's social ecosystem and style choices."
   },
   {
     id: "vintorex-resell",
@@ -410,7 +464,23 @@ export const PROJECTS: Project[] = [
     tagline: "Reselling Network",
     description: "Highly interactive resell ecosystem facilitating transparent, secure, and competitive deals on premium curated products.",
     image: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgR18apFLbjTIVejDrz8AuVYhs6SIUnMPzoVJLq1Dcmkwte2qh5GoiUVcE9HuuyQZJGeQoJHmxD0Ywbdh7Iy9OP-93ET12Wuj9FvLIr4UX7Cm0Yx4hqWOrYU291oHnxZ-yOf4moImkKIO3Vuh6KFbXVRjsh95XVOESjB1ollgIhD06PzdJYYC2xBW830sc/s960/613737063_122116763583060271_1932556993178885357_n%20(1).jpg",
-    link: "https://www.facebook.com/share/1CTXf5tgbw/"
+    link: "https://www.facebook.com/share/1CTXf5tgbw/",
+    category: "branding",
+    date: "2026-05-28",
+    techStack: ["React", "Live Bids", "Secure Commerce", "UI/UX Layouts"],
+    features: [
+      "Dynamic auction boards with responsive user comments",
+      "Curator-vetted authentic merchandise tags",
+      "Secure peer-to-peer verification checks",
+      "Advanced notifications for price drop triggers"
+    ],
+    gallery: [
+      "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgR18apFLbjTIVejDrz8AuVYhs6SIUnMPzoVJLq1Dcmkwte2qh5GoiUVcE9HuuyQZJGeQoJHmxD0Ywbdh7Iy9OP-93ET12Wuj9FvLIr4UX7Cm0Yx4hqWOrYU291oHnxZ-yOf4moImkKIO3Vuh6KFbXVRjsh95XVOESjB1ollgIhD06PzdJYYC2xBW830sc/s960/613737063_122116763583060271_1932556993178885357_n%20(1).jpg",
+      "https://images.unsplash.com/photo-1556742044-3c52d6e88c62?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1200&q=80"
+    ],
+    longDescription: "Vintorex Resell is an advanced peer-to-peer reselling and logistics hub designed for premium limited-edition collections. The system focuses heavily on building instant trust via authentic brand badges, transparent auction mechanics, and lightning-fast item lookups."
   }
 ];
 
