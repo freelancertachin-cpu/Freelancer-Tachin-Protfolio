@@ -29,7 +29,8 @@ import {
   Search,
   Sun,
   Moon,
-  Download
+  Download,
+  Sparkles
 } from "lucide-react";
 import { REVIEWS, PROJECTS, SERVICES, SOCIALS, STATS, Service, Project } from "./data";
 import ThreeDCharacter from "./components/ThreeDCharacter";
@@ -37,6 +38,13 @@ import ReviewsMarquee from "./components/ReviewsMarquee";
 import PaymentModal from "./components/PaymentModal";
 import ProjectDetailsModal from "./components/ProjectDetailsModal";
 import CustomCursor from "./components/CustomCursor";
+import TachinAIChat from "./components/TachinAIChat";
+import InteractiveParticleBackground from "./components/InteractiveParticleBackground";
+import EasterEggCelebration from "./components/EasterEggCelebration";
+import SkillExpertiseDashboard from "./components/SkillExpertiseDashboard";
+import SmartPricingCalculator from "./components/SmartPricingCalculator";
+import ClientBookingSystem from "./components/ClientBookingSystem";
+import ClientDashboard from "./components/ClientDashboard";
 import { motion, AnimatePresence } from "motion/react";
 import { TRANSLATIONS, PROJECTS_TRANSLATED, SERVICES_TRANSLATED, STATS_TRANSLATED } from "./translations";
 
@@ -512,10 +520,16 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#070110] text-[#f7f5ff] font-sans selection:bg-purple-600 selection:text-white transition-opacity duration-300">
+    <div className="relative min-h-screen bg-[#030009] text-[#faf5ff] font-sans selection:bg-purple-600 selection:text-white transition-opacity duration-300">
       
       {/* Premium Trail Cursor */}
       <CustomCursor />
+
+      {/* Interactive Particle Background for ambient premium feel */}
+      <InteractiveParticleBackground />
+
+      {/* Special Easter Egg surprise triggers celebration events */}
+      <EasterEggCelebration lang={lang} />
 
       {/* Dynamic Backdrops / Glow Orbs */}
       <div className="absolute top-0 left-0 w-full h-[100vh] pointer-events-none overflow-hidden z-0">
@@ -525,7 +539,7 @@ export default function App() {
       </div>
 
       {/* Floating Header */}
-      <header className="sticky top-0 w-full z-40 bg-[#070110]/80 backdrop-blur-xl border-b border-purple-950/40">
+      <header className="sticky top-0 w-full z-40 header-glass">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <div className="flex items-center gap-3">
             {/* Logo and signature */}
@@ -544,10 +558,13 @@ export default function App() {
           <nav className="flex items-center gap-2 sm:gap-4 lg:gap-6">
             {activeTab === "home" ? (
               <>
-                <a href="#about" className="text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-3">{t.nav_about}</a>
-                <a href="#services" className="text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-3">{t.nav_services}</a>
-                <a href="#projects" className="text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-3 flex items-center gap-1">{t.nav_projects}</a>
-                <a href="#order" className="hidden md:inline-flex text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-3">{t.nav_order}</a>
+                <a href="#about" className="hidden sm:inline-flex text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-2.5">{t.nav_about}</a>
+                <a href="#services" className="hidden sm:inline-flex text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-2.5">{t.nav_services}</a>
+                <a href="#custom-pricing" className="hidden lg:inline-flex text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-2.5">{t.nav_calculator}</a>
+                <a href="#projects" className="hidden sm:inline-flex text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-2.5 flex items-center gap-1">{t.nav_projects}</a>
+                <a href="#booking" className="hidden xl:inline-flex text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-2.5">{t.nav_booking}</a>
+                <a href="#portal" className="hidden md:inline-flex text-xs font-mono uppercase tracking-widest font-extrabold text-amber-300 hover:text-amber-200 transition-colors py-2 px-2.5" title="Access Client Hub">{t.nav_portal}</a>
+                <a href="#order" className="hidden md:inline-flex text-sm font-medium text-purple-200/70 hover:text-white transition-colors py-2 px-2.5">{t.nav_order}</a>
               </>
             ) : (
               <button 
@@ -557,6 +574,19 @@ export default function App() {
                 <ArrowLeft className="w-4 h-4" /> {t.nav_back}
               </button>
             )}
+
+            {/* AI Chat Header Button */}
+            <button
+              onClick={() => {
+                const chatBtn = document.querySelector('[aria-label="Open AI Chat"]') as HTMLButtonElement;
+                if (chatBtn) chatBtn.click();
+              }}
+              className="hidden lg:flex items-center gap-1.5 px-3 py-2 text-xs font-mono font-bold uppercase tracking-wider rounded-xl bg-violet-950/50 border border-violet-500/30 hover:border-violet-400/60 text-violet-200 hover:text-white hover:bg-violet-900/40 active:scale-95 transition-all cursor-pointer shadow-sm"
+              title="Chat with AI Assistant"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-pink-400 shrink-0 animate-pulse" />
+              AI Chat
+            </button>
 
             {/* Elegant Resume Download Navbar Button */}
             <button
@@ -712,14 +742,14 @@ export default function App() {
 
             {/* Right side display meta info items */}
             <div className="lg:col-span-3 flex flex-col gap-8 justify-center z-10 order-3 text-center lg:text-left">
-              <div className="p-6 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-md hover:border-purple-500/20 transition-all hover:bg-white/10 group">
+              <div className="p-6 rounded-3xl glass-card group">
                 <p className="text-[10px] font-mono uppercase tracking-[2px] text-amber-300">A Creative</p>
                 <div className="mt-1 h-8 sm:h-9">
                   <span className="text-xl sm:text-2xl font-display font-black text-white">
                     {typedRole}
                   </span>
                 </div>
-                <div className="mt-4 flex gap-4 text-xs font-mono text-purple-300">
+                <div className="mt-4 flex gap-4 text-xs font-mono text-purple-400">
                   <span>UI Aesthetics</span>
                   <span className="text-purple-400">/</span>
                   <span>Conversion Code</span>
@@ -743,7 +773,7 @@ export default function App() {
           </section>
 
           {/* Stats Bar Counters */}
-          <section className="py-16 border-t border-b border-purple-950/40 my-10 bg-purple-950/15 rounded-3xl overflow-hidden relative">
+          <section className="py-16 my-10 stats-bar overflow-hidden relative">
             <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 via-transparent to-pink-500/5 mix-blend-color-dodge" />
             <div className="relative text-center grid grid-cols-2 md:grid-cols-5 gap-8">
               {STATS.map((stat, idx) => (
@@ -765,19 +795,19 @@ export default function App() {
               
               {/* Photo Box with custom borders & floating badge */}
               <div className="lg:col-span-5 flex justify-center relative">
-                <div className="relative w-full max-w-[340px] aspect-square rounded-[36px] overflow-hidden group shadow-2xl border border-white/10 shadow-purple-500/20">
+                <div className="relative w-full max-w-[340px] aspect-square about-photo-frame group">
                   <div className="absolute inset-0 bg-gradient-to-tr from-purple-600/20 via-transparent to-purple-400/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   <img
                     src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgNDrm3ssMuBj_2jdvVrDjsDD_qtJrDgGqh32oU378OMSXSJASm9QiOxJUEvUHM19lGNKnntKv1eEoWC4oAB_qBvU-p82gWzOlebAHnfdTqMZrBcpVZvbRRCnfkqRgfTVgXH6EI2WdV-20Kz2fdpK_4v0TZ3QKNbn3aum-XkmJ6aHIQbqR49oLJuvx7g_g/s320/613737063_122116763583060271_1932556993178885357_n%20(1).jpg"
                     alt="Tachin Ahmed Portrait"
                     className="w-full h-full object-cover grayscale opacity-90 group-hover:grayscale-0 group-hover:scale-105 group-hover:opacity-100 transition-all duration-700 select-none referrerPolicy='no-referrer'"
                   />
-                  <div className="absolute inset-0 border border-white/10 group-hover:border-purple-500/40 rounded-[36px] transition-all duration-500" />
+                  <div className="absolute inset-0 border border-white/5 group-hover:border-purple-500/40 rounded-[32px] transition-all duration-500" />
                 </div>
 
                 {/* Floating spin exp badge */}
                 <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-gradient-to-tr from-purple-600 via-pink-600 to-amber-500 p-[1.5px] shadow-lg shadow-purple-500/30 animate-spin-slow">
-                  <div className="w-full h-full bg-[#050008] rounded-full flex flex-col items-center justify-center text-center">
+                  <div className="w-full h-full bg-[#030009] rounded-full flex flex-col items-center justify-center text-center">
                     <span className="text-lg font-black text-white font-display">5+</span>
                     <span className="text-[8px] font-mono text-purple-300 uppercase tracking-widest font-extrabold">{t.about_exp}</span>
                   </div>
@@ -807,7 +837,7 @@ export default function App() {
                     href="https://maps.google.com/?q=Dhaka,Bangladesh"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-purple-500/30 hover:bg-white/10 hover:translate-x-1.5 transition-all group"
+                    className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-purple-500/30 hover:bg-white/10 hover:translate-x-1.5 transition-all group shadow-sm"
                   >
                     <div className="p-3 bg-purple-950/80 rounded-xl text-purple-400 group-hover:text-purple-300">
                       <MapPin className="w-5 h-5" />
@@ -820,7 +850,7 @@ export default function App() {
 
                   <a
                     href="mailto:freelancertachin@gmail.com"
-                    className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-purple-500/30 hover:bg-white/10 hover:translate-x-1.5 transition-all group"
+                    className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-purple-500/30 hover:bg-white/10 hover:translate-x-1.5 transition-all group shadow-sm"
                   >
                     <div className="p-3 bg-purple-950/80 rounded-xl text-purple-400 group-hover:text-purple-300">
                       <Mail className="w-5 h-5" />
@@ -835,7 +865,7 @@ export default function App() {
                     href="https://wa.me/8801790735166?text=Hello%20I%20want%20to%20know%20about%20your%2520service"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-purple-500/30 hover:bg-white/10 hover:translate-x-1.5 transition-all group"
+                    className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-purple-500/30 hover:bg-white/10 hover:translate-x-1.5 transition-all group shadow-sm"
                   >
                     <div className="p-3 bg-purple-950/80 rounded-xl text-purple-400 group-hover:text-purple-300">
                       <Phone className="w-5 h-5" />
@@ -846,7 +876,7 @@ export default function App() {
                     </div>
                   </a>
 
-                  <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-purple-500/30 hover:bg-white/10 transition-all group">
+                  <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-purple-500/30 hover:bg-white/10 transition-all group shadow-sm">
                     <div className="p-3 bg-purple-950/80 rounded-xl text-purple-400">
                       <Globe className="w-5 h-5" />
                     </div>
@@ -887,62 +917,7 @@ export default function App() {
 
           {/* SMM & Code Skills Section */}
           <section className="py-20 scroll-mt-24" id="skills">
-            <div className="text-center max-w-2xl mx-auto mb-16 flex flex-col gap-3">
-              <span className="text-xs font-mono uppercase tracking-[3px] text-purple-400 font-extrabold">// Section 02</span>
-              <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white">
-                {t.skills_title}
-              </h2>
-              <p className="text-purple-200/60 font-light text-sm sm:text-base">
-                {t.skills_desc}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-              
-              {/* Left Group: Animated Progress Indicators */}
-              <div className="lg:col-span-6 flex flex-col gap-6 p-8 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-md">
-                <h3 className="text-lg font-display font-bold text-white mb-2">{t.skills_competencies}</h3>
-                
-                {[
-                  { name: lang === "bn" ? "ডিজিটাল আর্টস এবং ডিজাইন" : "Digital Arts & Design", pct: 98 },
-                  { name: lang === "bn" ? "ওয়েব অ্যাপ্লিকেশন কোডিং" : "Web Application Coding", pct: 96 },
-                  { name: lang === "bn" ? "এসএমএম স্ট্র্যাটেজি ও অটোমেশন" : "SMM Strategy & Automation", pct: 95 },
-                  { name: lang === "bn" ? "সিনেমাটিক এডিটিং লুপস" : "Cinematic Editing Loops", pct: 88 },
-                  { name: lang === "bn" ? "কনভার্সন রেট অপ্টিমাইজেশন" : "Conversion Rate Optimization", pct: 94 }
-                ].map((item) => (
-                  <div key={item.name} className="flex flex-col gap-2">
-                    <div className="flex justify-between items-baseline text-sm">
-                      <span className="text-white/90 font-medium">{item.name}</span>
-                      <span className="text-amber-400 font-mono font-bold text-xs">{item.pct}%</span>
-                    </div>
-                    <div className="w-full h-2 bg-purple-950/60 rounded-full overflow-hidden border border-purple-900/40">
-                      <div 
-                        className="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-amber-500 rounded-full"
-                        style={{ width: `${item.pct}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Right Group: Cards Grid displaying dynamic competencies */}
-              <div className="lg:col-span-6 grid grid-cols-2 gap-4">
-                {[
-                  { title: lang === "bn" ? "রিয়েক্ট / ভিট" : "React / Vite", val: "96%", desc: lang === "bn" ? "স্মুথ ট্রানজিশন" : "Smooth transitions", label: lang === "bn" ? "💻 ওয়েব ডেভ" : "💻 Web Dev" },
-                  { title: lang === "bn" ? "টার্গেটেড বিজ্ঞাপন" : "Target Ads", val: "98%", desc: lang === "bn" ? "ফেসবুক কনভার্সন" : "Facebook Conversion", label: lang === "bn" ? "📣 মার্কেটিং" : "📣 Marketing" },
-                  { title: lang === "bn" ? "ক্রিয়েটিভ ক্রাফট" : "Creative Craft", val: "92%", desc: lang === "bn" ? "অসাধারণ ভেক্টরস" : "Stunning Vectors", label: lang === "bn" ? "🎨 ডিজাইন" : "🎨 Design" },
-                  { title: lang === "bn" ? "শর্ট ফর্ম কন্টেন্ট" : "Short Form Content", val: "88%", desc: lang === "bn" ? "সিনেমাটিক রিল" : "Cinematic Reel", label: lang === "bn" ? "🎬 মিডিয়া" : "🎬 Media" }
-                ].map((sk) => (
-                  <div key={sk.title} className="p-6 rounded-2xl bg-gradient-to-br from-white/5 to-white/[1%] border border-white/10 hover:border-purple-500/20 hover:bg-white/10 transition-all text-center">
-                    <div className="text-[10px] font-mono text-purple-400 tracking-wider font-extrabold uppercase mb-1">{sk.label}</div>
-                    <div className="text-3xl font-display font-extrabold text-amber-300">{sk.val}</div>
-                    <div className="text-xs font-semibold text-white/90 mt-2">{sk.title}</div>
-                    <div className="text-[10px] text-white/40 font-mono mt-1">{sk.desc}</div>
-                  </div>
-                ))}
-              </div>
-
-            </div>
+            <SkillExpertiseDashboard lang={lang} />
           </section>
 
           {/* Auto Marquee Reviews Section */}
@@ -985,7 +960,7 @@ export default function App() {
                 return (
                   <div
                     key={srv.id}
-                    className="flex flex-col justify-between p-8 rounded-3xl bg-white/5 border border-white/10 hover:border-purple-500/40 hover:bg-white/10 transition-all duration-350 group relative overflow-hidden"
+                    className="flex flex-col justify-between service-card group"
                   >
                     <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/5 rounded-full blur-2xl pointer-events-none group-hover:bg-purple-500/10 duration-500" />
                     
@@ -995,7 +970,7 @@ export default function App() {
                         {getServiceIcon(srv.icon)}
                       </div>
 
-                      <h3 className="text-xl font-display font-extrabold text-white leading-tight group-hover:text-purple-300 transition-colors">
+                      <h3 className="text-xl font-display font-extrabold text-[#faf5ff] leading-tight group-hover:text-purple-300 transition-colors">
                         {srvName}
                       </h3>
 
@@ -1013,7 +988,7 @@ export default function App() {
                       {/* Bullet features list */}
                       <ul className="flex flex-col gap-3 font-light text-sm text-purple-200/80 mb-8 border-t border-white/5 pt-6">
                         {srvFeatures.map((feat) => (
-                          <li key={feat} className="flex items-start gap-2.5">
+                           <li key={feat} className="flex items-start gap-2.5">
                             <Check className="w-4 h-4 text-green-400 mt-0.5 flex-shrink-0" />
                             <span>{feat}</span>
                           </li>
@@ -1041,6 +1016,11 @@ export default function App() {
                 );
               })}
             </div>
+          </section>
+
+          {/* Smart Service Pricing Customization Calculator Widget */}
+          <section className="py-12 scroll-mt-24" id="custom-pricing">
+            <SmartPricingCalculator lang={lang} addToCart={addToCart} showToast={showToast} t={t} />
           </section>
 
           {/* Selected Projects Showcase */}
@@ -1111,10 +1091,10 @@ export default function App() {
                     <select
                       value={projectSortBy}
                       onChange={(e) => setProjectSortBy(e.target.value as any)}
-                      className="appearance-none bg-[#050008]/90 border border-purple-900/40 text-purple-200 pl-4 pr-10 py-2 rounded-xl text-xs font-bold focus:outline-none focus:border-purple-500/60 cursor-pointer select-none ring-0 focus:ring-1 focus:ring-purple-500/30 transition-all uppercase tracking-wider"
+                      className="appearance-none bg-[#030009]/90 border border-purple-900/40 text-purple-200 pl-4 pr-10 py-2 rounded-xl text-xs font-bold focus:outline-none focus:border-purple-500/60 cursor-pointer select-none ring-0 focus:ring-1 focus:ring-purple-500/30 transition-all uppercase tracking-wider"
                     >
-                      <option value="featured" className="bg-[#050008] text-purple-200">{t.sort_featured}</option>
-                      <option value="newest" className="bg-[#050008] text-purple-200">{t.sort_newest}</option>
+                      <option value="featured" className="bg-[#030009] text-purple-200">{t.sort_featured}</option>
+                      <option value="newest" className="bg-[#030009] text-purple-200">{t.sort_newest}</option>
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-purple-400">
                       <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
@@ -1200,11 +1180,11 @@ export default function App() {
                           setSelectedProject(p);
                           setActiveGalleryIndex(0);
                         }}
-                        className={`p-1.5 rounded-3xl bg-white/5 border ${isFeatured ? "border-purple-500/50 shadow-xl shadow-purple-500/10 md:col-span-2 grow" : "border-white/10"} hover:border-purple-500/40 overflow-hidden flex flex-col justify-between transition-all group cursor-pointer`}
+                        className={`project-card relative overflow-hidden flex flex-col justify-between transition-all cursor-pointer ${isFeatured ? "md:col-span-2 grow border-purple-500/30" : ""}`}
                       >
                         <div className="flex flex-col">
                           {/* Image container frame */}
-                          <div className="relative aspect-video rounded-2xl overflow-hidden bg-purple-950/20">
+                          <div className="relative aspect-video rounded-2xl overflow-hidden bg-purple-950/20 m-1.5">
                             {isFeatured && (
                               <div className="absolute top-4 left-4 z-10 px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-widest font-bold bg-amber-400 text-purple-950 shadow-md">
                                 {t.projects_flagship}
@@ -1213,10 +1193,10 @@ export default function App() {
                             <img
                               src={p.image}
                               alt={projTitle}
-                              className="w-full h-full object-cover grayscale opacity-90 group-hover:grayscale-0 group-hover:scale-[1.03] group-hover:opacity-100 transition-all duration-700 select-none referrerPolicy='no-referrer'"
+                              className="project-image w-full h-full object-cover grayscale opacity-90 group-hover:grayscale-0 group-hover:scale-[1.03] group-hover:opacity-100 transition-all duration-700 select-none referrerPolicy='no-referrer'"
                             />
                             {/* Overlay with details action trigger */}
-                            <div className="absolute inset-0 bg-[#070110]/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <div className="absolute inset-0 bg-[#030009]/75 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -1260,8 +1240,13 @@ export default function App() {
             })()}
           </section>
 
+          {/* Dynamic Client Booking & Meeting Scheduler Section */}
+          <section className="py-12 scroll-mt-24" id="booking">
+            <ClientBookingSystem lang={lang} showToast={showToast} />
+          </section>
+
           {/* Quick Order Box Feature */}
-          <section className="py-20 scroll-mt-24 bg-gradient-to-r from-purple-950/20 via-pink-950/10 to-transparent p-8 sm:p-14 rounded-[36px] my-10 border border-purple-950/40 relative overflow-hidden" id="order">
+          <section className="py-20 scroll-mt-24 order-form-panel p-8 sm:p-14 rounded-[36px] my-10 relative overflow-hidden" id="order">
             <div className="absolute top-0 right-0 w-64 h-64 bg-radial from-purple-500/5 to-transparent blur-3xl pointer-events-none" />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               
@@ -1278,7 +1263,7 @@ export default function App() {
               </div>
 
               {/* Dynamic submit inputs */}
-              <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl bg-[#050008]/90 border border-white/5 backdrop-blur-md flex flex-col gap-4 shadow-xl">
+              <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl bg-[#030009]/90 border border-white/5 backdrop-blur-md flex flex-col gap-4 shadow-xl">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-2">
                     <label className="text-xs font-mono text-purple-300 uppercase tracking-wider font-bold">{t.order_service_group}</label>
@@ -1325,6 +1310,11 @@ export default function App() {
               </div>
 
             </div>
+          </section>
+
+          {/* Dedicated Interactive Client Portal Dashboard Section */}
+          <section className="py-12 scroll-mt-24" id="portal">
+            <ClientDashboard lang={lang} showToast={showToast} />
           </section>
 
           {/* Core Footer */}
@@ -1449,7 +1439,7 @@ export default function App() {
                 {/* Nagad Card Element */}
                 <div
                   onClick={() => setPaymentMethod("nagad")}
-                  className={`p-5 rounded-2xl bg-[#050008]/80 border cursor-pointer hover:scale-[1.02] transform transition-all flex flex-col justify-between h-40 relative group overflow-hidden ${paymentMethod === "nagad" ? "border-[#F05A28] ring-1 ring-[#F05A28]/50 bg-[#F05A28]/5 shadow-xl" : "border-white/10 opacity-70 hover:opacity-100"}`}
+                  className={`p-5 rounded-2xl bg-[#030009]/80 border cursor-pointer hover:scale-[1.02] transform transition-all flex flex-col justify-between h-40 relative group overflow-hidden ${paymentMethod === "nagad" ? "border-[#F05A28] ring-1 ring-[#F05A28]/50 bg-[#F05A28]/5 shadow-xl" : "border-white/10 opacity-70 hover:opacity-100"}`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-mono tracking-widest text-[#F05A28] font-black uppercase">Nagad</span>
@@ -1473,7 +1463,7 @@ export default function App() {
                 {/* Rocket Card Element */}
                 <div
                   onClick={() => setPaymentMethod("rocket")}
-                  className={`p-5 rounded-2xl bg-[#050008]/80 border cursor-pointer hover:scale-[1.02] transform transition-all flex flex-col justify-between h-40 relative group overflow-hidden ${paymentMethod === "rocket" ? "border-[#8B2FC9] ring-1 ring-[#8B2FC9]/50 bg-[#8B2FC9]/5 shadow-xl" : "border-white/10 opacity-70 hover:opacity-100"}`}
+                  className={`p-5 rounded-2xl bg-[#030009]/80 border cursor-pointer hover:scale-[1.02] transform transition-all flex flex-col justify-between h-40 relative group overflow-hidden ${paymentMethod === "rocket" ? "border-[#8B2FC9] ring-1 ring-[#8B2FC9]/50 bg-[#8B2FC9]/5 shadow-xl" : "border-white/10 opacity-70 hover:opacity-100"}`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-mono tracking-widest text-[#8B2FC9] font-black uppercase">Rocket</span>
@@ -1595,7 +1585,7 @@ export default function App() {
                   value={transactionId}
                   onChange={(e) => setTransactionId(e.target.value)}
                   placeholder="e.g. TR-202394A8K9..."
-                  className="w-full p-4 rounded-xl bg-[#050008] border border-purple-900 placeholder:text-white/20 text-white font-mono text-sm focus:outline-none focus:border-purple-500 tracking-wider"
+                  className="w-full p-4 rounded-xl bg-[#030009] border border-purple-900 placeholder:text-white/20 text-white font-mono text-sm focus:outline-none focus:border-purple-500 tracking-wider"
                 />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
@@ -1635,7 +1625,7 @@ export default function App() {
       {isCartOpen && (
         <div className="fixed inset-0 z-50 overflow-hidden" id="cart-overlay-drawer">
           <div className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity" onClick={() => setIsCartOpen(false)} />
-          <div className="absolute inset-y-0 right-0 max-w-md w-full bg-[#070110] border-l border-purple-950/40 p-6 flex flex-col justify-between shadow-2xl relative">
+          <div className="absolute inset-y-0 right-0 max-w-md w-full bg-[#030009] border-l border-purple-950/40 p-6 flex flex-col justify-between shadow-2xl relative">
             
             <div>
               {/* Header */}
@@ -1762,11 +1752,14 @@ export default function App() {
 
       {/* Global Interactive Notification Toast element */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#070110] border border-purple-500 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-fade-in-up">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#030009] border border-purple-500 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-fade-in-up">
           <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
           <p className="text-xs font-mono text-purple-100">{toastMessage}</p>
         </div>
       )}
+
+      {/* ── AI CHATBOT ── */}
+      <TachinAIChat theme={theme} />
 
     </div>
   );

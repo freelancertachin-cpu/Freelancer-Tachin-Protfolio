@@ -23,7 +23,7 @@ export default function ReviewsMarquee({ lang = "en" }: ReviewsMarqueeProps) {
     return (
       <div
         key={`${rev.id}-${rev.author}`}
-        className="w-[280px] sm:w-[360px] p-6 mx-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between transition-all duration-300 hover:border-purple-500/30 hover:bg-white/10 group cursor-default"
+        className="w-[280px] sm:w-[360px] p-6 mx-3 rounded-2xl glass-card flex flex-col justify-between transition-all cursor-default group"
       >
         <div>
           {/* Stars & Rating */}
@@ -54,8 +54,8 @@ export default function ReviewsMarquee({ lang = "en" }: ReviewsMarqueeProps) {
   return (
     <div className="w-full overflow-hidden py-14 flex flex-col gap-6 relative" id="reviews-marquee-container">
       {/* Decorative gradient overlay blocks on both left and right edges */}
-      <div className="absolute top-0 bottom-0 left-0 w-16 sm:w-32 bg-gradient-to-r from-[#050008] to-transparent z-10 pointer-events-none" />
-      <div className="absolute top-0 bottom-0 right-0 w-16 sm:w-32 bg-gradient-to-l from-[#050008] to-transparent z-10 pointer-events-none" />
+      <div className="absolute top-0 bottom-0 left-0 w-16 sm:w-32 bg-gradient-to-r from-[#030009] to-transparent z-10 pointer-events-none" />
+      <div className="absolute top-0 bottom-0 right-0 w-16 sm:w-32 bg-gradient-to-l from-[#030009] to-transparent z-10 pointer-events-none" />
 
       {/* Row 1: Left-to-Right Scrolling */}
       <div className="flex overflow-hidden">
