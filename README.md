@@ -1,20 +1,40 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Tachin Ahmed — portfolio
 
-# Run and deploy your AI Studio app
+React 19 + Vite + TypeScript with plain CSS. Dark steel-blue theme with a light option. The interface is in English.
 
-This contains everything you need to run your app locally.
+## Run
 
-View your app in AI Studio: https://ai.studio/apps/e52481ea-64aa-4c1d-9a9d-6b02ae63b748
+    npm ci
+    npm run dev       # local server
+    npm run lint      # type check
+    npm run build     # production build in dist/
 
-## Run Locally
+## Edit content
 
-**Prerequisites:**  Node.js
+Text, services, prices, projects and contact details are in `src/content.ts`.
+Design tokens (colors, fonts, spacing) are at the top of `src/styles.css`.
+The résumé is `public/Tachin-Ahmed-Resume.pdf`.
 
+## Images and icons
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Photos and signature are in `src/assets`. Brand marks in `src/icons.ts` come from
+react-icons: Simple Icons (CC0), Lucide (ISC), Tabler (MIT) and Font Awesome Free (CC BY 4.0).
+The marks belong to their owners.
+
+Certificates appear only when added to `CERTIFICATES` in `src/content.ts`. Add one only after its date
+and issuer are confirmed: put the image in `src/assets`, import it and add an entry.
+
+There is no logo file yet: `src/components/Brand.tsx` draws the name as text, and
+`public/favicon.svg` is a temporary "TA" mark.
+
+## Missing information
+
+Sections without real data (testimonials and unfinished case studies) show a marked
+placeholder. Add entries to the matching list in `src/content.ts`, or set
+`SHOW_PLACEHOLDERS = false` to hide the placeholders.
+
+## Notes
+
+- A push to `main` triggers the deployment workflow.
+- The payment view only collects a transaction ID. It never asks for a PIN or OTP.
+- Do not put API keys in front-end code: anyone can read them.
